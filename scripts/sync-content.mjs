@@ -207,10 +207,15 @@ for (const { course, lessons, tasks, teacherNotes } of courses) {
 
   // Keep the published/draft state the teacher set in the dashboard; new lessons start as drafts
   // and new tasks take the state of their lesson.
-  const [{ data: remoteLessons }, { data: remoteTasks }] = await Promise.all([
+  // A failed read must stop the sync: treating every lesson as new would turn the whole course into drafts.
+  const [lessonsRead, tasksRead] = await Promise.all([
     db.from('lms_lessons').select('number, draft').eq('course_id', courseId),
     db.from('lms_tasks').select('slug, draft').eq('course_id', courseId),
   ]);
+  check('remote lessons', lessonsRead);
+  check('remote tasks', tasksRead);
+  const { data: remoteLessons } = lessonsRead;
+  const { data: remoteTasks } = tasksRead;
   const lessonDraft = new Map((remoteLessons ?? []).map((l) => [l.number, l.draft]));
   const taskDraft = new Map((remoteTasks ?? []).map((t) => [t.slug, t.draft]));
   const lessonRows = lessons.map((l) => ({ ...l, course_id: courseId, draft: lessonDraft.get(l.number) ?? true }));
