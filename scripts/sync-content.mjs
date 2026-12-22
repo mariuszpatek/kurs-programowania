@@ -16,7 +16,7 @@ import { spawnSync } from 'node:child_process';
 import { createClient } from '@supabase/supabase-js';
 import { Marked } from 'marked';
 import { contentRoot, courseDirs, loadCourse } from './content.mjs';
-import { choiceChecks, nextWordProblems, noCodeProblems, promptBlockProblems, promptTaskProblems } from './course-checks.mjs';
+import { choiceChecks, clickTextProblems, nextWordProblems, noCodeProblems, promptBlockProblems, promptTaskProblems } from './course-checks.mjs';
 
 /** Per-language validator scripts: read { tasks, lessons } as JSON on stdin, exit 1 on problems. */
 const VALIDATORS = {
@@ -160,7 +160,7 @@ for (const { course, lessons, tasks, teacherNotes, unusedDrawings } of courses) 
     ...tasks.map((t) => ({ where: `zadanie ${t.slug}`, body_md: t.body_md })),
   ];
   ok = checkQuizzes(docs) && ok;
-  ok = report(docs.flatMap((d) => [...nextWordProblems(d.body_md), ...promptBlockProblems(d.body_md)].map((problem) => `${d.where}: ${problem}`))) && ok;
+  ok = report(docs.flatMap((d) => [...nextWordProblems(d.body_md), ...promptBlockProblems(d.body_md), ...clickTextProblems(d.body_md)].map((problem) => `${d.where}: ${problem}`))) && ok;
   if (!coding && ok) console.log('  OK: kurs bez programowania, sprawdzone pytania, przykłady i rodzaje zadań');
 }
 if (!ok) {

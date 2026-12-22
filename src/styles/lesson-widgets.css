@@ -1221,3 +1221,84 @@
 .blocks-answer p {
   white-space: pre-line;
 }
+
+/* ---------- "Kliknij w tekście": a ```kliknij example (src/lib/click-text.ts) ---------- */
+
+.click-text {
+  margin: 0 0 24px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.click-text figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.click-text-count {
+  color: var(--text-3);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.click-text-question {
+  margin: 0 0 12px;
+  font-weight: 500;
+}
+
+.click-text-body {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  line-height: 2;
+  white-space: pre-line;
+}
+
+/* a button among words: the negative margin keeps the spacing of the text, a long fragment moves to the next line whole */
+.click-text-fragment {
+  display: inline;
+  height: auto;
+  min-height: 0;
+  margin: 0 -3px;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  text-align: left;
+  text-decoration: underline dotted var(--text-3);
+  text-underline-offset: 4px;
+  white-space: normal;
+}
+
+.click-text-fragment:hover {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.click-text-fragment.hit {
+  background: var(--ok-bg);
+  color: var(--ok);
+  text-decoration: underline solid var(--ok);
+}
+
+.click-text-fragment.miss {
+  background: none;
+  color: var(--text-3);
+  text-decoration: none;
+}
+
+/* room for two lines, so the page does not jump with every click */
+.click-text-note {
+  min-height: 3.4em;
+  margin: 0 0 10px;
+}

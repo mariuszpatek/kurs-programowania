@@ -1,5 +1,6 @@
 // Checks of course content that need no Python, used by sync-content.mjs. They return the problems as sentences.
 import { Marked } from 'marked';
+import { parseClickText } from '../src/lib/click-text-data.mjs';
 import { parseNextWord } from '../src/lib/next-word-tree.mjs';
 import { parseBlocks } from '../src/lib/prompt-blocks-data.mjs';
 import { parsePromptKey } from '../supabase/functions/_shared/prompt-key.mjs';
@@ -58,6 +59,9 @@ export const nextWordProblems = (body_md) => exampleProblems(body_md, 'słowo', 
 
 /** Every ```klocki example needs an answer for each combination (src/lib/prompt-blocks-data.mjs). */
 export const promptBlockProblems = (body_md) => exampleProblems(body_md, 'klocki', 'polecenie z klocków', parseBlocks);
+
+/** Every fragment of a ```kliknij example must be in its text once (src/lib/click-text-data.mjs). */
+export const clickTextProblems = (body_md) => exampleProblems(body_md, 'kliknij', 'kliknij w tekście', parseClickText);
 
 /** A "prompt" task is graded by the criteria in its .teacher.md (supabase/functions/_shared/prompt-key.mjs). */
 export function promptTaskProblems(tasks) {

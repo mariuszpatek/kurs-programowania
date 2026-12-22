@@ -15,9 +15,12 @@ export function drawingsAsText(md: string): string {
   return md.replace(/<figure class="diagram" data-alt="([^"]*)">[\s\S]*?<\/figure>/g, (_, alt: string) => `[Rysunek: ${alt.replace(/&quot;/g, '"')}]`);
 }
 
-/** "Polecenie z klocków" (```klocki): the parts of the prompt stay, the long prepared answers go. */
+/** "Polecenie z klocków" (```klocki): the parts of the prompt stay, the long prepared answers go.
+ * "Kliknij w tekście" (```kliknij): the question and the text stay, what to find in it goes. */
 export function preparedAnswersAsText(md: string): string {
-  return md.replace(/^```klocki\n([\s\S]*?)^```$/gm, (_, body: string) => `\`\`\`klocki\n${body.split(/^=(?: .*)?$/m)[0]}\`\`\``);
+  return md
+    .replace(/^```klocki\n([\s\S]*?)^```$/gm, (_, body: string) => `\`\`\`klocki\n${body.split(/^=(?: .*)?$/m)[0]}\`\`\``)
+    .replace(/^```kliknij\n([\s\S]*?)^```$/gm, (_, body: string) => `\`\`\`kliknij\n${body.split(/^=[ \t]*$/m).slice(0, 2).join('=')}\`\`\``);
 }
 
 /** "Sprawdź się" markers (<!-- zadanie: 3, 4 -->) as plain text: "Sprawdź się: zadanie 3 (Tytuł)". */
