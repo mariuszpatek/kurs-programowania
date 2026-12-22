@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Workspace from '../components/Workspace.astro';
 import Predict from '../components/Predict.astro';
 import LocalTask from '../components/LocalTask.astro';
+import PromptTask from '../components/PromptTask.astro';
 import Assistant from '../components/Assistant.astro';
 import Explain from '../components/Explain.astro';
 ---
@@ -42,6 +43,7 @@ import Explain from '../components/Explain.astro';
       <Workspace />
       <Predict />
       <LocalTask />
+      <PromptTask />
       <Assistant />
     </div>
   </div>
@@ -54,6 +56,7 @@ import Explain from '../components/Explain.astro';
   import { mountWorkspace } from '../lib/workspace';
   import { mountPredict } from '../lib/predict';
   import { mountLocalTask } from '../lib/local-task';
+  import { mountPromptTask } from '../lib/prompt-task';
   import { mountChoice } from '../lib/choice';
   import { mountExplain } from '../lib/explain';
   import { mountAssistant } from '../lib/assistant';
@@ -122,17 +125,21 @@ import Explain from '../components/Explain.astro';
     passedNext.querySelector('span')!.textContent = info;
     passedNext.querySelector('a')!.href = href;
     passedNext.querySelector('a')!.textContent = `${title} →`;
-    const under = { code: '.workspace .verdict', predict: '.predict .verdict', local: '.local-task .actions', choice: '#task-body', explain: '.explain' }[task.kind];
+    const under = { code: '.workspace .verdict', predict: '.predict .verdict', local: '.local-task .actions', choice: '#task-body', explain: '.explain', prompt: '.prompt-task .note' }[task.kind];
     document.querySelector(under)!.after(passedNext);
     window.addEventListener('kurs:attempt', (e) => {
       const attempt = (e as CustomEvent<{ taskId: string; passed: boolean }>).detail;
-      if (attempt.taskId === task.id) passedNext.hidden = !attempt.passed;
+      // an older prompt graded after one that passed does not take the pass back
+      const keep = task.kind === 'prompt' && !passedNext.hidden;
+      if (attempt.taskId === task.id) passedNext.hidden = !attempt.passed && !keep;
     });
 
     if (task.kind === 'predict') {
       mountPredict(document.querySelector('.predict')!, task, language);
     } else if (task.kind === 'local') {
       mountLocalTask(document.querySelector('.local-task')!, task);
+    } else if (task.kind === 'prompt') {
+      void mountPromptTask(document.querySelector('.prompt-task')!, task);
     } else if (task.kind === 'choice') {
       // the questions are in the text, so there is nothing to put in the work column
       document.querySelector('.task-layout')!.classList.add('choice');
@@ -205,8 +212,8 @@ import Explain from '../components/Explain.astro';
     position: sticky;
     top: 80px;
   }
-  /* with the tutor the column is taller than the screen, and a sticky one would hide the chat */
-  .work:has(.assistant:not([hidden])) {
+  /* with the tutor (or answers to prompts) the column is taller than the screen, and a sticky one would hide the end */
+  .work:has(.assistant:not([hidden]), .prompt-task:not([hidden])) {
     position: static;
   }
   .description {

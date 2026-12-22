@@ -2,6 +2,7 @@
 import { Marked } from 'marked';
 import { parseNextWord } from '../src/lib/next-word-tree.mjs';
 import { parseBlocks } from '../src/lib/prompt-blocks-data.mjs';
+import { parsePromptKey } from '../supabase/functions/_shared/prompt-key.mjs';
 
 const isQuiz = (token) => token?.type === 'list' && token.items.every((item) => item.task);
 
@@ -31,7 +32,7 @@ export function choiceChecks(body_md, coding) {
 export function noCodeProblems(tasks, lessons) {
   const hasPython = (md) => /^\s*```(python|py)\b/m.test(md);
   return [
-    ...tasks.filter((t) => ['code', 'predict'].includes(t.kind) || t.tests).map((t) => `zadanie ${t.slug}: kurs bez programowania nie ma zadań z kodem (kind: choice, local albo explain)`),
+    ...tasks.filter((t) => ['code', 'predict'].includes(t.kind) || t.tests).map((t) => `zadanie ${t.slug}: kurs bez programowania nie ma zadań z kodem (kind: choice, prompt, local albo explain)`),
     ...tasks.filter((t) => hasPython(t.body_md)).map((t) => `zadanie ${t.slug}: blok \`\`\`python w kursie bez programowania`),
     ...lessons.filter((l) => hasPython(l.body_md)).map((l) => `lekcja ${l.number}: blok \`\`\`python w kursie bez programowania`),
   ];
@@ -57,3 +58,15 @@ export const nextWordProblems = (body_md) => exampleProblems(body_md, 'słowo', 
 
 /** Every ```klocki example needs an answer for each combination (src/lib/prompt-blocks-data.mjs). */
 export const promptBlockProblems = (body_md) => exampleProblems(body_md, 'klocki', 'polecenie z klocków', parseBlocks);
+
+/** A "prompt" task is graded by the criteria in its .teacher.md (supabase/functions/_shared/prompt-key.mjs). */
+export function promptTaskProblems(tasks) {
+  return tasks.filter((t) => t.kind === 'prompt').flatMap((t) => {
+    try {
+      parsePromptKey(t.teacher_notes);
+      return [];
+    } catch (err) {
+      return [`zadanie ${t.slug} (kind: prompt, plik .teacher.md): ${err.message}`];
+    }
+  });
+}

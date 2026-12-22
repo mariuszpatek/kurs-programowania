@@ -16,7 +16,7 @@ import { spawnSync } from 'node:child_process';
 import { createClient } from '@supabase/supabase-js';
 import { Marked } from 'marked';
 import { contentRoot, courseDirs, loadCourse } from './content.mjs';
-import { choiceChecks, nextWordProblems, noCodeProblems, promptBlockProblems } from './course-checks.mjs';
+import { choiceChecks, nextWordProblems, noCodeProblems, promptBlockProblems, promptTaskProblems } from './course-checks.mjs';
 
 /** Per-language validator scripts: read { tasks, lessons } as JSON on stdin, exit 1 on problems. */
 const VALIDATORS = {
@@ -151,6 +151,7 @@ for (const { course, lessons, tasks, teacherNotes, unusedDrawings } of courses) 
   const coding = course.language !== 'none';
   ok = prepareChoiceTasks(tasks, coding) && ok;
   ok = checkExplainTasks(tasks) && ok;
+  ok = report(promptTaskProblems(tasks)) && ok;
   ok = (coding ? validate(course.language, tasks, lessons) : report(noCodeProblems(tasks, lessons))) && ok;
   ok = checkNoteMarkers(lessons, teacherNotes) && ok;
   ok = checkTaskMarkers(lessons, tasks) && ok;

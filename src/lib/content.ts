@@ -25,8 +25,9 @@ export type Task = {
   slug: string;
   title: string;
   /** local: done on the student's computer, handed in as a link or a description.
-   * choice: questions with A) B) C) buttons in body_md, done when every one is answered right. */
-  kind: 'code' | 'predict' | 'local' | 'choice' | 'explain';
+   * choice: questions with A) B) C) buttons in body_md, done when every one is answered right.
+   * prompt: the student writes a prompt for a real model, graded by the teacher's criteria. */
+  kind: 'code' | 'predict' | 'local' | 'choice' | 'explain' | 'prompt';
   body_md: string;
   starter_code: string;
   predict_code: string;

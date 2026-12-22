@@ -54,6 +54,7 @@ import Layout from '../layouts/Layout.astro';
   import { mountModelSettings } from '../lib/model-settings';
   import { allRows } from '../lib/paging';
   import { quizResult, type QuizPick } from '../lib/quiz';
+  import { gradeList, type Grade } from '../lib/prompt-task';
 
   type TestResult = { name: string; ok: boolean };
   type PredictLine = { student: string | null; actual: string | null; ok: boolean };
@@ -97,6 +98,11 @@ import Layout from '../layouts/Layout.astro';
   }
 
   const isLocal = (a: Attempt) => (a.results as { kind?: string } | null)?.kind === 'local';
+  /** The model's answer and the grade of a prompt (kind: prompt). */
+  const promptOf = (a: Attempt) => {
+    const r = a.results as { kind?: string; reply: string; model: string; grade: Grade } | null;
+    return r?.kind === 'prompt' ? r : null;
+  };
   const isPick = (a: Attempt) => typeof (a.results as { letter?: string } | null)?.letter === 'string';
 
   function history(list: Attempt[]) {
@@ -113,9 +119,15 @@ import Layout from '../layouts/Layout.astro';
       const failed = failures(a);
       if (failed.length) li.append(el('p', `Nie przeszło: ${failed.join(' · ')}`, 'failed'));
       const code = el('details', '', 'attempt-code');
-      code.append(el('summary', isLocal(a) ? 'Oddana praca' : isPick(a) ? 'Odpowiedź' : 'Kod'), el('pre', a.code));
+      code.append(el('summary', isLocal(a) ? 'Oddana praca' : promptOf(a) ? 'Polecenie' : isPick(a) ? 'Odpowiedź' : 'Kod'), el('pre', a.code));
       code.open = i === 0;
       li.append(code);
+      const sent = promptOf(a);
+      if (sent) {
+        const answer = el('details', '', 'attempt-code');
+        answer.append(el('summary', `Odpowiedź modelu (${sent.model})`), el('pre', sent.reply));
+        li.append(answer, gradeList(sent.grade), el('p', sent.grade.advice, 'muted'));
+      }
       ol.append(li);
     });
     return ol;

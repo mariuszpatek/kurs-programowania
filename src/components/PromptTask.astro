@@ -1,0 +1,94 @@
+---
+// kind: prompt: the student writes a prompt, a real model answers, "Oceń" grades it. Markup only:
+// src/lib/prompt-task.ts mounts it and adds a card for every sent prompt.
+---
+
+<div class="prompt-task" hidden>
+  <label class="eyebrow" for="prompt-text">Twoje polecenie</label>
+  <textarea id="prompt-text" rows="9" maxlength="6000" spellcheck="true" placeholder="Model nie widzi treści zadania. Wie tylko to, co tu napiszesz."></textarea>
+  <div class="actions">
+    <span class="status muted" role="status"></span>
+    <button class="send primary" type="button">Wyślij do modelu</button>
+  </div>
+  <p class="muted note">Nie wklejaj prawdziwych danych firmy ani klientów. Polecenia, odpowiedzi i oceny widzi też nauczyciel.</p>
+  <div class="versions" aria-live="polite"></div>
+  <details class="older" hidden>
+    <summary></summary>
+    <div class="versions"></div>
+  </details>
+</div>
+
+<style>
+  textarea {
+    margin-top: 6px;
+    font-family: var(--sans);
+  }
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .status {
+    flex: 1;
+    font-size: 13.5px;
+  }
+  .note {
+    margin: 10px 0 0;
+    font-size: 13.5px;
+  }
+  /* the two newest versions side by side when there is room for both */
+  .versions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    gap: 16px;
+    align-items: start;
+    margin-top: 20px;
+  }
+  .older summary {
+    margin-top: 20px;
+    cursor: pointer;
+  }
+  .versions :global(.version) {
+    min-width: 0;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+  .versions :global(.version-prompt) {
+    margin: 8px 0 14px;
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    white-space: pre-line;
+  }
+  .versions :global(.version-reply p) {
+    white-space: pre-line;
+  }
+  .versions :global(.version-label) {
+    margin: 14px 0 6px;
+    color: var(--text-3);
+    font-size: 13px;
+  }
+  .versions :global(.version-grade) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .versions :global(.version-grade li) {
+    margin: 0 0 8px;
+  }
+  .versions :global(.criterion-ok) {
+    color: var(--ok);
+  }
+  .versions :global(.criterion-no) {
+    color: var(--bad);
+  }
+  .versions :global(.criterion-extra) {
+    color: var(--text-2);
+  }
+</style>

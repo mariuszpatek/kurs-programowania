@@ -1,7 +1,8 @@
 // "Model AI" in the teacher dashboard: which provider answers ask() / chat() and the tutor (Anthropic or
 // OpenRouter), which models, prices for computing the cost, monthly limits, this month's spending per person,
-// the tutor's and Bajtek's switches and daily limits, and the models and limits of "Wytłumacz koledze" (Robcio).
-// The edge functions `llm`, `assistant`, `lesson-assistant` and `explain` read the same row
+// the tutor's and Bajtek's switches and daily limits, and the models and limits of "Wytłumacz koledze" (Robcio) and of
+// graded prompts.
+// The edge functions `llm`, `assistant`, `lesson-assistant`, `explain` and `prompt-task` read the same row
 // (supabase/migrations/…_lms_llm.sql, …_lms_ai_settings.sql, …_lms_bajtek.sql).
 import { supabase } from './supabase';
 import { BAJTEK_NAME, TUTOR_NAME } from './tutor-name';
@@ -24,6 +25,7 @@ type Settings = {
   explain_daily_limit: number;
   explain_teacher_daily_limit: number;
   explain_task_limit: number;
+  prompt_grade_daily_limit?: number;
 };
 type Usage = { email: string; calls: number; cost_usd: number };
 
@@ -105,6 +107,8 @@ export async function mountModelSettings(root: HTMLElement) {
   const explainLimit = input(settings.explain_daily_limit, 'number', '1');
   const explainTeacherLimit = input(settings.explain_teacher_daily_limit, 'number', '1');
   const explainTaskLimit = input(settings.explain_task_limit, 'number', '1');
+  // before the migration …_lms_prompt_tasks.sql there is no such column, so the field stays out and is not saved
+  const promptLimit = settings.prompt_grade_daily_limit === undefined ? null : input(settings.prompt_grade_daily_limit, 'number', '1');
   const save = el('button', 'Zapisz ustawienia', 'primary');
   const message = el('span', '', 'muted');
 
@@ -135,11 +139,12 @@ export async function mountModelSettings(root: HTMLElement) {
   );
   explain.append(
     field('Model rozmowy', explainChat, 'tylko Anthropic, np. claude-haiku-5-5'),
-    field('Model podsumowania', explainSummary, 'jedno wywołanie na rozmowę, np. claude-sonnet-5-5'),
+    field('Model podsumowania', explainSummary, 'jedno wywołanie na rozmowę, np. claude-sonnet-5-5; ocenia też polecenia w zadaniach z pisaniem do modelu'),
     field('Wiadomości dziennie (uczeń)', explainLimit, 'licznik od północy'),
     field('Wiadomości dziennie (Ty)', explainTeacherLimit),
     field('Wiadomości w jednym zadaniu (uczeń)', explainTaskLimit, 'łącznie, na zawsze; Ciebie nie dotyczy'),
   );
+  if (promptLimit) explain.append(field('Oceny poleceń dziennie (uczeń)', promptLimit, 'zadania z pisaniem do modelu; samo wysyłanie liczy się do limitu w dolarach'));
   models.append(
     field('Model Anthropic', anthropicModel, 'np. claude-haiku-5-5'),
     field('Model OpenRouter', openrouterModel, 'np. anthropic/claude-haiku-5.5'),
@@ -175,6 +180,7 @@ export async function mountModelSettings(root: HTMLElement) {
         explain_teacher_daily_limit: Number(explainTeacherLimit.value),
         explain_task_limit: Number(explainTaskLimit.value),
         ...(hasBajtek ? { bajtek_enabled: bajtekOn.checked, bajtek_daily_limit: Number(bajtekLimit.value) } : {}),
+        ...(promptLimit ? { prompt_grade_daily_limit: Number(promptLimit.value) } : {}),
         updated_at: new Date().toISOString(),
       })
       .eq('id', 1);

@@ -2,7 +2,7 @@
 //
 // <content root>/                     default ../korepetycje_python/platforma (or CONTENT_DIR in .env)
 //   <course>/course.yaml              slug, title, language, level, description, position? (step in the learning path);
-//                                     language: none = a course without programming (only choice, local and explain tasks)
+//                                     language: none = a course without programming (only choice, prompt, local and explain tasks)
 //   <course>/tutor-prompt.md          prompt the student copies into their own AI chat ("Pomoc z AI" in a lesson);
 //                                     {{topics}} = topics of lessons so far
 //   <course>/assistant.md             note for the tutor at tasks (supabase/functions/assistant): who the students
@@ -19,6 +19,8 @@
 //                                     programming), each with a quiz under it (src/lib/quiz.ts); no solution file
 //                                     explain: "Wytłumacz koledze" chat (supabase/functions/explain); the .teacher.md
 //                                     file is the key the friend asks by, so it is required
+//                                     prompt: the student writes a prompt, a real model answers (supabase/functions/prompt-task);
+//                                     the .teacher.md file has the criteria, so it is required (_shared/prompt-key.mjs)
 //                                     draft: true makes a new task a draft even in a published lesson
 //   <course>/tasks/01/01-name.teacher.md  solution and explanation for the teacher only; optional
 //
@@ -136,7 +138,7 @@ export function loadCourse(dir) {
       const name = basename(f, '.md');
       const { meta, body } = frontmatter(read(join(dir, 'tasks', lessonFolder, f)), f);
       const kind = meta.kind ?? 'code';
-      if (!['code', 'predict', 'local', 'choice', 'explain'].includes(kind)) throw new Error(`${f}: kind must be code, predict, local, choice or explain`);
+      if (!['code', 'predict', 'local', 'choice', 'explain', 'prompt'].includes(kind)) throw new Error(`${f}: kind must be code, predict, local, choice, explain or prompt`);
       const hints = meta.hints ?? [];
       if (!Array.isArray(hints) || hints.some((h) => typeof h !== 'string' || !h.trim())) {
         throw new Error(`${f}: hints must be a list of non-empty texts`);

@@ -25,7 +25,7 @@ python-podstawy/
   lessons/01.md                     frontmatter: number, title, topics
   lessons/01.teacher.md             notatki tylko dla nauczyciela (plan, pytania, notatki przy fragmentach lekcji)
   lessons/img/nazwa.svg             rysunki; generator: lessons/img/_rysunki.py
-  tasks/01/01-nazwa.md              frontmatter: title, number, kind (code | predict | local | choice | explain), draft?, in_class?, starter_code?, predict_code?, hints?
+  tasks/01/01-nazwa.md              frontmatter: title, number, kind (code | predict | local | choice | explain | prompt), draft?, in_class?, starter_code?, predict_code?, hints?
   tasks/01/01-nazwa.teacher.md      rozwiązanie z wyjaśnieniem, tylko dla nauczyciela
   tasks/01/01-nazwa.test.py         testy: funkcje test_*(ctx)
   solutions/01/01-nazwa.py          wzorcowe rozwiązanie (dla predict: .txt z oczekiwanym wynikiem)
@@ -57,7 +57,7 @@ npm run new-lesson -- python-zaawansowany
 
 Kurs w innym języku (`--language csharp`) działa od razu jako lekcje i zadania do czytania. Żeby kod dało się uruchamiać i sprawdzać na stronie, trzeba dopisać język w `src/lib/languages/` (tryb edytora, kolorowanie, runner) i walidator w `scripts/sync-content.mjs` (`VALIDATORS`).
 
-Kurs bez programowania ma `language: none`: zadania tylko `choice` (pytaniem jest tekst zamiast kodu), `local` i `explain`, a asystenci i teksty na stronie nie mówią o kodzie (`supabase/functions/_shared/course-kind.ts`, `src/lib/no-code.ts`). Migracji nie trzeba, ale funkcje `assistant`, `lesson-assistant` i `explain` trzeba wdrożyć jeszcze raz.
+Kurs bez programowania ma `language: none`: zadania tylko `choice` (pytaniem jest tekst zamiast kodu), `prompt`, `local` i `explain`, a asystenci i teksty na stronie nie mówią o kodzie (`supabase/functions/_shared/course-kind.ts`, `src/lib/no-code.ts`). Migracji nie trzeba, ale funkcje `assistant`, `lesson-assistant` i `explain` trzeba wdrożyć jeszcze raz.
 
 ### Kod w treści lekcji
 
@@ -103,6 +103,8 @@ Odpowiedzi ucznia na pytania w lekcji zapisują się w `lms_quiz_answers` (`src/
 Zadanie `kind: choice` to kilka takich pytań w treści zadania: blok ```` ```python ```` i zaraz pod nim lista z odpowiedziami. Edytora nie ma; zadanie zalicza się, gdy każde pytanie ma dobrą odpowiedź, a każde kliknięcie zapisuje się jako próba (podpowiedzi, panel). Pliku w `solutions/` nie ma: `sync-content` uruchamia kod pytania i sprawdza, że wypisuje to, co odpowiedź z `[x]` (kilka linijek po przecinku: `10, 20, 30`). Wymaga migracji `20261108000000_lms_task_choice.sql`.
 
 Zadanie `kind: explain` (beta) to rozmowa „Wytłumacz koledze”: uczeń tłumaczy pojęcia z treści zadania Robciowi, którego gra Claude w edge function `explain` (rozmowa: Haiku 5.5, podsumowanie: Sonnet 5.5; zmienia się w panelu → „Model AI”). Robcio dopytuje według klucza z `NN-nazwa.teacher.md` (obowiązkowy, uczeń go nie widzi), a „Zakończ i podsumuj” daje ocenę każdego pojęcia; zaliczenie i próbę zapisuje funkcja, nie przeglądarka. Limity (też w panelu): wiadomości dziennie od północy (uczeń 60, nauczyciel 300), wiadomości ucznia w jednym zadaniu (80) i 20 wiadomości ucznia w jednej rozmowie. Wymaga migracji `20261109000000_lms_task_explain.sql` i `20261110180000_lms_ai_settings.sql`, sekretu `ANTHROPIC_API_KEY` i `supabase functions deploy explain`. `draft: true` we frontmatterze sprawia, że nowe zadanie wchodzi jako szkic także w opublikowanej lekcji.
+
+Zadanie `kind: prompt`: uczeń pisze polecenie, dostaje odpowiedź prawdziwego modelu, a „Oceń” sprawdza jedno i drugie według kryteriów z `NN-nazwa.teacher.md` (obowiązkowy, składnia w `supabase/functions/_shared/prompt-key.mjs`). Część kryteriów liczy zwykły kod: dane, których nie może być w poleceniu (takie polecenie w ogóle nie jest wysyłane do modelu), i długość odpowiedzi. Zaliczone, gdy są wszystkie „Musi być”. Edge function `prompt-task` wysyła polecenie przez `llm` (ten sam model i limit w dolarach co `ask()`), ocenia modelem podsumowań Robcia i zapisuje wersje w `lms_prompt_runs`. Dzienny limit ocen (30, nauczyciela nie dotyczy) ustawia się w panelu → „Model AI”. Wymaga migracji `20261222180000_lms_prompt_tasks.sql`, sekretu `ANTHROPIC_API_KEY`, wdrożonej funkcji `llm` i `supabase functions deploy prompt-task`; `assistant` trzeba wdrożyć jeszcze raz, żeby Kodek znał ten rodzaj zadań.
 
 Pod „Krok po kroku”, schematem i rysunkami jest suwak „Tempo” dla „Odtwórz” (`src/lib/step-controls.ts`), zapamiętywany w przeglądarce.
 
@@ -178,6 +180,7 @@ supabase functions deploy lms-invite --project-ref <project-ref>
 supabase functions deploy llm --project-ref <project-ref>         # model dla ask() / chat()
 supabase functions deploy assistant --project-ref <project-ref>   # asystent przy zadaniach
 supabase functions deploy explain --project-ref <project-ref>     # Wytłumacz koledze
+supabase functions deploy prompt-task --project-ref <project-ref> # zadania z pisaniem poleceń (kind: prompt)
 supabase secrets set ANTHROPIC_API_KEY=... --project-ref <project-ref>
 supabase secrets set OPENROUTER_API_KEY=... --project-ref <project-ref>   # tylko gdy w panelu wybrany OpenRouter
 ```

@@ -20,7 +20,7 @@ import Layout from '../layouts/Layout.astro';
   <section class="card limits">
     <h2>Limity AI</h2>
     <div id="ai-limits"><p class="muted">sprawdzam…</p></div>
-    <p class="muted">Wiadomości do Robcia i pytania do asystenta liczą się od północy. Wydatki na model w zadaniach z <code>ask()</code> liczą się od początku miesiąca.</p>
+    <p class="muted">Wiadomości do Robcia, pytania do asystenta i oceny poleceń liczą się od północy. Wydatki na model w zadaniach liczą się od początku miesiąca.</p>
   </section>
 
   <form id="password-form" class="card password">
@@ -46,6 +46,7 @@ import Layout from '../layouts/Layout.astro';
     explain: { used: number; limit: number };
     assistant: { enabled: boolean; used: number; limit: number };
     bajtek?: { enabled: boolean; used: number; limit: number };
+    prompt_grade?: { used: number; limit: number | null };
     llm: { spent_usd: number; limit_usd: number };
   };
 
@@ -86,7 +87,11 @@ import Layout from '../layouts/Layout.astro';
       ...(u.bajtek?.enabled
         ? [limitRow(`Asystent przy notatkach (${BAJTEK_NAME})`, u.bajtek.used, u.bajtek.limit, `dziś ${u.bajtek.used} z ${u.bajtek.limit} pytań`, 'Odnowi się o północy')]
         : []),
-      limitRow('Model w zadaniach (ask)', Number(u.llm.spent_usd), Number(u.llm.limit_usd), `w tym miesiącu ${usd(u.llm.spent_usd)} z ${usd(u.llm.limit_usd)}`, 'Odnowi się 1. dnia miesiąca'),
+      // no limit for the teacher
+      ...(u.prompt_grade?.limit != null
+        ? [limitRow('Ocena poleceń', u.prompt_grade.used, u.prompt_grade.limit, `dziś ${u.prompt_grade.used} z ${u.prompt_grade.limit} ocen`, 'Odnowi się o północy')]
+        : []),
+      limitRow('Model w zadaniach', Number(u.llm.spent_usd), Number(u.llm.limit_usd), `w tym miesiącu ${usd(u.llm.spent_usd)} z ${usd(u.llm.limit_usd)}`, 'Odnowi się 1. dnia miesiąca'),
     );
   }
 

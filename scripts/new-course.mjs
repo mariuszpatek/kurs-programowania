@@ -42,7 +42,7 @@ writeFileSync(join(dir, 'tutor-prompt.md'), tutorPrompt);
 console.log(`Kurs utworzony: ${dir}`);
 console.log(`Dalej: popraw course.yaml i tutor-prompt.md, potem npm run new-lesson -- ${slug}`);
 if (language === 'none') {
-  console.log('Kurs bez programowania: popraw tutor-prompt.md (skopiowany z kursu programowania), zadania tylko choice, local i explain.');
+  console.log('Kurs bez programowania: popraw tutor-prompt.md (skopiowany z kursu programowania), zadania tylko choice, prompt, local i explain.');
 } else if (language !== 'python') {
   console.log(`Uwaga: język „${language}” nie ma jeszcze uruchamiania w przeglądarce ani walidatora (src/lib/languages, scripts/sync-content.mjs).`);
 }
