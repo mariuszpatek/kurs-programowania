@@ -51,6 +51,12 @@ test('a lesson as text: no teacher markers, drawings as captions, quiz without a
   assert.match(text, /Zadania do tej lekcji: 1\. Odliczanie$/);
 });
 
+test('a prompt-blocks example: Bajtek reads the prompt, not the prepared answers', () => {
+  const text = lessonText(lesson(2, { body_md: '```klocki\nClaude, 2026\n# Zadanie (zawsze)\nNapisz mail.\n=\nGotowy szablon.\n```\n\nDalej.' }));
+  assert.match(text, /Napisz mail\.[\s\S]*Dalej\./);
+  assert.doesNotMatch(text, /Gotowy szablon/);
+});
+
 test('every lesson fits: all of them in full, in order, the current one marked', () => {
   const text = lessonsContext([lesson(2), lesson(1), lesson(3)], 2);
   assert.deepEqual([...text.matchAll(/<lekcja numer="(\d)"/g)].map((m) => m[1]), ['1', '2', '3']);

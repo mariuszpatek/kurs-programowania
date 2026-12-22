@@ -4,7 +4,7 @@
 // topics. Pure functions, so tests/bajtek.test.ts can check them. In Polish, like Kodek's prompt.
 import { GENDER_RULE, LANGUAGE_RULE, PLAIN_GENDER_RULE, PLAIN_LANGUAGE_RULE, PLAIN_REMINDER, PLAIN_SECRETS_RULE, REMINDER, SECRETS_RULE } from '../_shared/tutor-rules.ts';
 import { isCoding } from '../_shared/course-kind.ts';
-import { drawingsAsText, stripTeacherMarkers, taskChecksAsText, withoutAnswers } from '../_shared/lesson-text.ts';
+import { drawingsAsText, preparedAnswersAsText, stripTeacherMarkers, taskChecksAsText, withoutAnswers } from '../_shared/lesson-text.ts';
 import { TUTOR_NAME } from '../assistant/prompt.ts';
 
 /** Same as src/lib/tutor-name.ts: change both together. */
@@ -60,7 +60,7 @@ Zasady:
 
 /** One lesson as plain text: no teacher markers, drawings as captions, quiz without the answer key. */
 export function lessonText(lesson: NotesLesson): string {
-  const body = withoutAnswers(drawingsAsText(taskChecksAsText(stripTeacherMarkers(lesson.body_md), lesson.tasks)));
+  const body = withoutAnswers(preparedAnswersAsText(drawingsAsText(taskChecksAsText(stripTeacherMarkers(lesson.body_md), lesson.tasks))));
   const tasks = lesson.tasks.length ? `\n\nZadania do tej lekcji: ${lesson.tasks.map((t) => `${t.number}. ${t.title}`).join('; ')}` : '';
   return `${body.trim()}${tasks}`;
 }

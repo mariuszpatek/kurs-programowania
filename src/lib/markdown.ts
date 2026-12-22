@@ -12,6 +12,7 @@
 //                          scrolls to the example (answers for input() after "schemat" too)
 //   ```python błąd         a syntax error shown on purpose (sync-content does not try to compile it)
 //   ```słowo              a sentence that grows word by word, like a model writes (src/lib/next-word-tree.mjs)
+//   ```klocki             parts of a prompt to switch on and off, with prepared answers (src/lib/prompt-blocks-data.mjs)
 // In lessons every example in a language that runs in the browser also gets "Zmień i uruchom"
 // (src/lib/playground.ts): the example opens as an editor in place.
 // A code block directly followed by an output/error block is shown as one "code → result" card.
@@ -32,6 +33,7 @@ import { mountStepper } from './stepper';
 import { mountDiagrams } from './diagrams';
 import { mountQuizzes, quizHtml, type QuizOption } from './quiz';
 import { mountNextWords, nextWordHtml } from './next-word';
+import { mountPromptBlocks, promptBlocksHtml } from './prompt-blocks';
 
 const CONSOLE_FENCES: Record<string, { className: string; caption: string }> = {
   output: { className: 'output', caption: 'Wynik' },
@@ -40,6 +42,7 @@ const CONSOLE_FENCES: Record<string, { className: string; caption: string }> = {
 
 function codeFigure(text: string, fence: string, flags: string[] = []): string {
   if (fence === 'słowo') return nextWordHtml(text);
+  if (fence === 'klocki') return promptBlocksHtml(text, renderMarkdown);
   const consoleKind = CONSOLE_FENCES[fence];
   if (consoleKind) {
     return `<figure class="code-block ${consoleKind.className}"><figcaption>${consoleKind.caption}</figcaption><pre>${escapeHtml(text)}</pre></figure>`;
@@ -118,6 +121,7 @@ export function enhanceContent(root: HTMLElement, { playground = false } = {}) {
   mountDiagrams(root);
   mountQuizzes(root);
   mountNextWords(root);
+  mountPromptBlocks(root);
   for (const figure of root.querySelectorAll<HTMLElement>('figure.code-block.copyable')) {
     const next = figure.nextElementSibling;
     if (next?.matches('figure.code-block.output')) {

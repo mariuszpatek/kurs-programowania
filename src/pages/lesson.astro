@@ -70,6 +70,7 @@ import Bajtek from '../components/Bajtek.astro';
   import { requireAccess, courseBySlug, lessons, tasks, teacherNotes, setLessonPublished, coursePath, lessonPath, tutorPrompt, type Course, type Lesson, type Task } from '../lib/content';
   import { renderMarkdown, enhanceContent } from '../lib/markdown';
   import { drawingsAsText } from '../lib/diagrams';
+  import { preparedAnswersAsText } from '../lib/prompt-blocks';
   import { splitTeacherNotes, mountInlineNotes, notesAsMarkdown, stripTeacherMarkers } from '../lib/teacher-notes';
   import { splitIntoSections, mountOutline, readingMinutes } from '../lib/lesson-outline';
   import { languageById } from '../lib/languages';
@@ -102,7 +103,7 @@ import Bajtek from '../components/Bajtek.astro';
     return [
       `# ${course.title}: lekcja ${lesson.number}. ${lesson.title}`,
       `Tematy: ${lesson.topics.join(', ')}`,
-      drawingsAsText(taskChecksAsText(stripTeacherMarkers(lesson.body_md), lessonTasks)),
+      preparedAnswersAsText(drawingsAsText(taskChecksAsText(stripTeacherMarkers(lesson.body_md), lessonTasks))),
       ...lessonTasks.map((t) =>
         [
           `## Zadanie ${t.number}: ${t.title}`,

@@ -72,6 +72,9 @@ export function mountOutline(lists: HTMLOListElement[], items: OutlineItem[], ex
 
 /** Rough reading time of the lesson text, in minutes. */
 export function readingMinutes(root: HTMLElement): number {
-  const words = (root.textContent ?? '').split(/\s+/).filter(Boolean).length;
+  const text = root.cloneNode(true) as HTMLElement;
+  // "Polecenie z klocków" keeps an answer for every combination on the page and shows one
+  for (const answer of text.querySelectorAll('.blocks-answers > [hidden]')) answer.remove();
+  const words = (text.textContent ?? '').split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 180));
 }

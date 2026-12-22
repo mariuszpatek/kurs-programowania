@@ -1,6 +1,7 @@
 // Checks of course content that need no Python, used by sync-content.mjs. They return the problems as sentences.
 import { Marked } from 'marked';
 import { parseNextWord } from '../src/lib/next-word-tree.mjs';
+import { parseBlocks } from '../src/lib/prompt-blocks-data.mjs';
 
 const isQuiz = (token) => token?.type === 'list' && token.items.every((item) => item.task);
 
@@ -36,17 +37,23 @@ export function noCodeProblems(tasks, lessons) {
   ];
 }
 
-/** Every ```słowo example must be a tree the page can show (src/lib/next-word-tree.mjs). */
-export function nextWordProblems(body_md) {
+/** Runs `parse` on every example with this fence; what it throws is a problem. */
+function exampleProblems(body_md, fence, name, parse) {
   const problems = [];
   const lexer = new Marked();
   lexer.walkTokens(lexer.lexer(body_md), (token) => {
-    if (token.type !== 'code' || token.lang !== 'słowo') return;
+    if (token.type !== 'code' || token.lang !== fence) return;
     try {
-      parseNextWord(token.text);
+      parse(token.text);
     } catch (err) {
-      problems.push(`przykład „następne słowo”: ${err.message}`);
+      problems.push(`przykład „${name}”: ${err.message}`);
     }
   });
   return problems;
 }
+
+/** Every ```słowo example must be a tree the page can show (src/lib/next-word-tree.mjs). */
+export const nextWordProblems = (body_md) => exampleProblems(body_md, 'słowo', 'następne słowo', parseNextWord);
+
+/** Every ```klocki example needs an answer for each combination (src/lib/prompt-blocks-data.mjs). */
+export const promptBlockProblems = (body_md) => exampleProblems(body_md, 'klocki', 'polecenie z klocków', parseBlocks);

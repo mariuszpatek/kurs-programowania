@@ -70,6 +70,7 @@ Kurs bez programowania ma `language: none`: zadania tylko `choice` (pytaniem jes
 | ```` ```error ```` | komunikat błędu w stylu konsoli, na czerwono |
 | ```` ``` ```` | zwykły tekst z przyciskiem „Kopiuj” |
 | ```` ```słowo ```` | „Następne słowo”: zdanie, które rośnie po kliknięciu jednego z kilku słów z procentami (`src/lib/next-word.ts`, składnia w `src/lib/next-word-tree.mjs`) |
+| ```` ```klocki ```` | „Polecenie z klocków”: części polecenia do włączania i wyłączania, z odpowiedzią modelu przygotowaną dla każdej kombinacji (`src/lib/prompt-blocks.ts`, składnia w `src/lib/prompt-blocks-data.mjs`) |
 
 Blok kodu, po którym od razu jest `output` albo `error`, wyświetla się jako jedna karta: kod, a pod nim wynik.
 

@@ -15,6 +15,11 @@ export function drawingsAsText(md: string): string {
   return md.replace(/<figure class="diagram" data-alt="([^"]*)">[\s\S]*?<\/figure>/g, (_, alt: string) => `[Rysunek: ${alt.replace(/&quot;/g, '"')}]`);
 }
 
+/** "Polecenie z klocków" (```klocki): the parts of the prompt stay, the long prepared answers go. */
+export function preparedAnswersAsText(md: string): string {
+  return md.replace(/^```klocki\n([\s\S]*?)^```$/gm, (_, body: string) => `\`\`\`klocki\n${body.split(/^=(?: .*)?$/m)[0]}\`\`\``);
+}
+
 /** "Sprawdź się" markers (<!-- zadanie: 3, 4 -->) as plain text: "Sprawdź się: zadanie 3 (Tytuł)". */
 export function taskChecksAsText(md: string, tasks: { number: number; title: string }[]): string {
   return md.replace(TASK_MARKER_LINE, (_, list: string) => {
