@@ -52,11 +52,14 @@ import Layout from '../layouts/Layout.astro';
   import { splitTeacherNotes, notesAsMarkdown } from '../lib/teacher-notes';
   import { supabase } from '../lib/supabase';
   import { mountModelSettings } from '../lib/model-settings';
+  import { allRows } from '../lib/paging';
+  import { quizResult, type QuizPick } from '../lib/quiz';
 
   type TestResult = { name: string; ok: boolean };
   type PredictLine = { student: string | null; actual: string | null; ok: boolean };
   type Attempt = { email: string; task_id: string; code: string; passed: boolean; results: unknown; created_at: string };
   type Visit = { email: string; course_id: string; lesson_number: number | null; task_id: string | null; created_at: string };
+  type QuizAnswers = { email: string; course_id: string; lesson_number: number; question: string; picks: QuizPick[] };
   type CourseData = { course: Course; lessonCount: number; lessons: Lesson[]; tasks: Task[]; notes: Map<number, string> };
 
   const $ = (id: string) => document.getElementById(id)!;
@@ -73,6 +76,8 @@ import Layout from '../layouts/Layout.astro';
   let attempts: Attempt[] = [];
   /** Null when the lms_visits migration has not been run yet. */
   let visits: Visit[] | null = null;
+  /** Answers to the questions inside lessons; empty until the lms_quiz_answers migration has been run. */
+  let quizAnswers: QuizAnswers[] = [];
   /** How many hints each student opened per task: "email|task_id" -> count. */
   let hintsOpened = new Map<string, number>();
 
@@ -248,10 +253,14 @@ import Layout from '../layouts/Layout.astro';
     card.append(head);
     if (visits) card.append(visitHistory(myVisits, mine, data));
 
-    const lessonNumbers = [...new Set(data.tasks.map((t) => t.lesson_number))];
+    const quizzes = quizAnswers.filter((q) => q.email === e.email && q.course_id === e.course_id);
+    const lessonNumbers = [...new Set([...data.tasks, ...quizzes].map((t) => t.lesson_number))].sort((a, b) => a - b);
     for (const n of lessonNumbers) {
       const lesson = data.lessons.find((l) => l.number === n);
-      card.append(lessonGroup(e, n, lesson, data.tasks.filter((t) => t.lesson_number === n), mine));
+      const group = lessonGroup(e, n, lesson, data.tasks.filter((t) => t.lesson_number === n), mine);
+      const here = quizzes.filter((q) => q.lesson_number === n);
+      if (here.length) group.append(quizRow(here));
+      card.append(group);
     }
 
     const footer = el('div', '', 'student-footer');
@@ -286,6 +295,28 @@ import Layout from '../layouts/Layout.astro';
     );
     group.append(summary, ...lessonTasks.map((t) => taskRow(e, t, mineHere)));
     return group;
+  }
+
+  /** The questions inside a lesson, folded: which ones the student got right at once and what they picked before. */
+  function quizRow(list: QuizAnswers[]) {
+    const right = list.filter((q) => q.picks.some((p) => p.correct)).length;
+    const atOnce = list.filter((q) => q.picks[0]?.correct).length;
+    const row = el('details', '', 'task-row');
+    const summary = el('summary');
+    summary.append(
+      el('span', '', 'row-number'),
+      el('span', 'Pytania w lekcji', 'row-title'),
+      el('span', `${right}/${list.length} dobrze`, `status-dot ${right === list.length ? 'done' : 'started'}`),
+      el('span', `od razu: ${atOnce}`, 'count'),
+    );
+    const answers = el('ul', '', 'quiz-answers');
+    for (const q of list) {
+      const item = el('li');
+      item.append(el('p', q.question || '(pytanie bez treści)', 'quiz-question'), el('p', quizResult(q.picks), 'muted'));
+      answers.append(item);
+    }
+    row.append(summary, answers);
+    return row;
   }
 
   function taskRow(e: Enrollment, t: Task, mine: Attempt[]) {
@@ -450,19 +481,21 @@ import Layout from '../layouts/Layout.astro';
   window.addEventListener('hashchange', openTabFromAddress);
 
   async function load() {
-    const [{ data: enrollments }, { data: rawAttempts, error }, { data: hintViews }, { data: rawVisits, error: visitsError }] = await Promise.all([
+    const [{ data: enrollments }, { data: rawAttempts, error }, { data: hintViews }, { data: rawVisits, error: visitsError }, { data: rawQuizzes }] = await Promise.all([
       supabase.from('lms_enrollments').select('email, course_id, unlocked_through').order('created_at'),
-      supabase.rpc('lms_teacher_attempts'),
-      supabase.rpc('lms_teacher_hint_views'),
-      supabase.rpc('lms_teacher_visits'),
+      allRows<Attempt>((from, to) => supabase.rpc('lms_teacher_attempts').range(from, to)),
+      allRows<{ email: string; task_id: string; opened: number }>((from, to) => supabase.rpc('lms_teacher_hint_views').range(from, to)),
+      allRows<Visit>((from, to) => supabase.rpc('lms_teacher_visits').range(from, to)),
+      allRows<QuizAnswers>((from, to) => supabase.rpc('lms_teacher_quiz_answers').range(from, to)),
     ]);
-    visits = visitsError ? null : ((rawVisits ?? []) as Visit[]);
-    hintsOpened = new Map(((hintViews ?? []) as { email: string; task_id: string; opened: number }[]).map((h) => [`${h.email}|${h.task_id}`, h.opened]));
+    visits = visitsError ? null : rawVisits;
+    quizAnswers = rawQuizzes;
+    hintsOpened = new Map(hintViews.map((h) => [`${h.email}|${h.task_id}`, h.opened]));
     if (error) {
       alertInline(`Brak dostępu do panelu: ${error.message}`);
       return;
     }
-    attempts = rawAttempts ?? [];
+    attempts = rawAttempts;
     const list = (enrollments ?? []) as Enrollment[];
     $('teacher-info').hidden = true;
     $('students-info').textContent = list.length
@@ -917,6 +950,24 @@ import Layout from '../layouts/Layout.astro';
     color: var(--accent);
   }
   /* tasks sit one step in from their lesson */
+  .students :global(.quiz-answers) {
+    margin: 4px 0 14px 52px;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+  }
+  .students :global(.quiz-answers li + li) {
+    margin-top: 12px;
+  }
+  .students :global(.quiz-answers p) {
+    margin: 0;
+  }
+  /* the question is often a piece of code */
+  .students :global(.quiz-question) {
+    white-space: pre-wrap;
+    font-family: var(--mono);
+    font-size: 13px;
+  }
   .students :global(.lesson-group > .task-row) {
     margin-left: 28px;
   }

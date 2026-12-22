@@ -59,13 +59,15 @@ import Bajtek from '../components/Bajtek.astro';
           <button id="download-md">Pobierz .md</button>
         </div>
       </section>
+
+      <nav class="lesson-nav" id="lesson-nav" aria-label="Sąsiednie lekcje" hidden></nav>
     </div>
   </div>
   <Bajtek />
 </Layout>
 
 <script>
-  import { requireAccess, courseBySlug, lessons, tasks, teacherNotes, setLessonPublished, coursePath, tutorPrompt, type Course, type Lesson, type Task } from '../lib/content';
+  import { requireAccess, courseBySlug, lessons, tasks, teacherNotes, setLessonPublished, coursePath, lessonPath, tutorPrompt, type Course, type Lesson, type Task } from '../lib/content';
   import { renderMarkdown, enhanceContent } from '../lib/markdown';
   import { drawingsAsText } from '../lib/diagrams';
   import { splitTeacherNotes, mountInlineNotes, notesAsMarkdown, stripTeacherMarkers } from '../lib/teacher-notes';
@@ -77,6 +79,7 @@ import Bajtek from '../components/Bajtek.astro';
   import { param } from '../lib/url';
   import { recordVisit } from '../lib/visits';
   import { mountBajtek } from '../lib/bajtek';
+  import { rememberQuizzes } from '../lib/quiz-answers';
 
   // "Schemat" in "Krok po kroku": false hides it from students again, the teacher keeps it
   const FLOWCHARTS_FOR_STUDENTS = true;
@@ -115,6 +118,21 @@ import Bajtek from '../components/Bajtek.astro';
   function showTasks(course: Course, lessonTasks: Task[], statuses: Map<string, TaskStatus>) {
     renderTaskList($('task-list'), course, lessonTasks, statuses);
     $('lesson-tasks').hidden = false;
+  }
+
+  /** Links to the previous and the next lesson, as far as the reader has them unlocked. */
+  function showNeighbours(course: Course, all: Lesson[], lesson: Lesson) {
+    const index = all.indexOf(lesson);
+    const link = (l: Lesson | undefined, label: string, className: string) => {
+      if (!l) return [];
+      const a = el('a', '', className) as HTMLAnchorElement;
+      a.href = lessonPath(course, l.number);
+      a.append(el('span', label, 'eyebrow'), el('span', l.title));
+      return [a];
+    };
+    const links = [...link(all[index - 1], '← Poprzednia lekcja', 'previous'), ...link(all[index + 1], 'Następna lekcja →', 'following')];
+    $('lesson-nav').replaceChildren(...links);
+    $('lesson-nav').hidden = !links.length;
   }
 
   function setUpExport(markdown: string, fileName: string) {
@@ -172,6 +190,8 @@ import Bajtek from '../components/Bajtek.astro';
     if (access.isTeacher || FLOWCHARTS_FOR_STUDENTS) document.documentElement.dataset.flowchart = 'on';
     $('lesson-body').innerHTML = renderMarkdown(lesson.body_md);
     enhanceContent($('lesson-body'), { playground: true });
+    rememberQuizzes(access, course.id, lesson.number, $('lesson-body'));
+    showNeighbours(course, courseLessons, lesson);
     const minutes = readingMinutes($('lesson-body'));
 
     if (access.isTeacher) {
@@ -385,7 +405,42 @@ import Bajtek from '../components/Bajtek.astro';
     display: flex;
     gap: 8px;
   }
+  .lesson-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .lesson-nav :global(a) {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--text);
+  }
+  .lesson-nav :global(a:hover) {
+    border-color: var(--line-strong);
+    text-decoration: none;
+  }
+  .lesson-nav :global(.following) {
+    grid-column: 2;
+    text-align: right;
+  }
 
+  @media (max-width: 640px) {
+    .lesson-nav {
+      grid-template-columns: minmax(0, 1fr);
+      /* Bajtek's round button and its "Masz pytanie do lekcji?" stand in the bottom corner */
+      padding-bottom: 120px;
+    }
+    .lesson-nav :global(.following) {
+      grid-column: 1;
+      text-align: left;
+    }
+  }
   @media (max-width: 1100px) {
     .lesson-layout,
     .lesson-layout:has(.toc[hidden]) {

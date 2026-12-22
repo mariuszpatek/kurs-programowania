@@ -8,6 +8,15 @@ import Layout from '../layouts/Layout.astro';
   <p class="muted" id="account-role"></p>
   <button id="logout">Wyloguj</button>
 
+  <form id="name-form" class="card password">
+    <h2>Imię</h2>
+    <p class="muted">Tak przywita Cię strona z kursami.</p>
+    <label class="eyebrow" for="first-name">Jak masz na imię?</label>
+    <input id="first-name" name="name" type="text" maxlength="40" autocomplete="given-name" />
+    <button class="primary" type="submit">Zapisz</button>
+    <p id="name-message" class="muted" role="status" hidden></p>
+  </form>
+
   <section class="card limits">
     <h2>Limity AI</h2>
     <div id="ai-limits"><p class="muted">sprawdzam…</p></div>
@@ -28,7 +37,8 @@ import Layout from '../layouts/Layout.astro';
 
 <script>
   import { requireAccess } from '../lib/content';
-  import { supabase } from '../lib/supabase';
+  import { supabase, currentUser } from '../lib/supabase';
+  import { cleanName, NAME_FIELD } from '../lib/student-name';
   import { url } from '../lib/url';
   import { BAJTEK_NAME, TUTOR_NAME } from '../lib/tutor-name';
 
@@ -91,6 +101,20 @@ import Layout from '../layouts/Layout.astro';
     document.getElementById('account-role')!.textContent = access.isTeacher
       ? 'Nauczyciel: widzisz wszystkie kursy i panel z postępami uczniów.'
       : `Zapisany na: ${titles}.`;
+  });
+
+  const nameInput = document.getElementById('first-name') as HTMLInputElement;
+  currentUser().then((user) => (nameInput.value = cleanName(user?.user_metadata[NAME_FIELD])));
+  document.getElementById('name-form')!.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const button = (e.target as HTMLFormElement).querySelector('button')!;
+    const message = document.getElementById('name-message')!;
+    nameInput.value = cleanName(nameInput.value);
+    button.disabled = true;
+    const { error } = await supabase.auth.updateUser({ data: { [NAME_FIELD]: nameInput.value } });
+    button.disabled = false;
+    message.hidden = false;
+    message.textContent = error ? `Nie udało się zapisać: ${error.message}` : 'Zapisane.';
   });
 
   document.getElementById('password-form')!.addEventListener('submit', async (e) => {

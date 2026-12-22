@@ -94,6 +94,8 @@ Pytanie zamknięte (`src/lib/quiz.ts`) to lista z polami wyboru, `[x]` przy dobr
 
 Na stronie są z tego przyciski A) B) C)…: zła odpowiedź robi się czerwona i pokazuje swoje wyjaśnienie, dobra zielona i zamyka pytanie. `sync-content` odrzuca quiz bez dokładnie jednego `[x]` albo z odpowiedzią bez wyjaśnienia.
 
+Odpowiedzi ucznia na pytania w lekcji zapisują się w `lms_quiz_answers` (`src/lib/quiz-answers.ts`): widać je po odświeżeniu i na innym urządzeniu, a w panelu pod lekcją jest „Pytania w lekcji” z tym, co uczeń zaznaczył i za którym razem trafił. Po zmianie treści pytania albo odpowiedzi pytanie zaczyna się od nowa. Wymaga migracji `20261222120000_lms_quiz_answers.sql`; bez niej quizy działają, tylko nic nie pamiętają.
+
 Zadanie `kind: choice` to kilka takich pytań w treści zadania: blok ```` ```python ```` i zaraz pod nim lista z odpowiedziami. Edytora nie ma; zadanie zalicza się, gdy każde pytanie ma dobrą odpowiedź, a każde kliknięcie zapisuje się jako próba (podpowiedzi, panel). Pliku w `solutions/` nie ma: `sync-content` uruchamia kod pytania i sprawdza, że wypisuje to, co odpowiedź z `[x]` (kilka linijek po przecinku: `10, 20, 30`). Wymaga migracji `20261108000000_lms_task_choice.sql`.
 
 Zadanie `kind: explain` (beta) to rozmowa „Wytłumacz koledze”: uczeń tłumaczy pojęcia z treści zadania Robciowi, którego gra Claude w edge function `explain` (rozmowa: Haiku 5.5, podsumowanie: Sonnet 5.5; zmienia się w panelu → „Model AI”). Robcio dopytuje według klucza z `NN-nazwa.teacher.md` (obowiązkowy, uczeń go nie widzi), a „Zakończ i podsumuj” daje ocenę każdego pojęcia; zaliczenie i próbę zapisuje funkcja, nie przeglądarka. Limity (też w panelu): wiadomości dziennie od północy (uczeń 60, nauczyciel 300), wiadomości ucznia w jednym zadaniu (80) i 20 wiadomości ucznia w jednej rozmowie. Wymaga migracji `20261109000000_lms_task_explain.sql` i `20261110180000_lms_ai_settings.sql`, sekretu `ANTHROPIC_API_KEY` i `supabase functions deploy explain`. `draft: true` we frontmatterze sprawia, że nowe zadanie wchodzi jako szkic także w opublikowanej lekcji.
@@ -150,6 +152,10 @@ Panel → „Model AI”: dostawca (**Anthropic** albo **OpenRouter**, przełąc
 Panel `/teacher/` → „Dodaj ucznia”: e-mail, kurs i numer lekcji, do której ma dostęp. Przyciski −/+ przy uczniu odblokowują kolejne lekcje. Konto zakłada edge function `lms-invite`.
 
 Przy każdym uczniu jest „Historia wejść”: kiedy był na platformie i co otwierał, zgrupowane w sesje (przerwa ponad 30 min to nowa sesja), razem z próbami zadań. Strony kursu, lekcji i zadania zapisują wejście w `lms_visits` (to samo otwarcie w ciągu 10 min liczy się raz). Wejścia nauczyciela nie są zapisywane.
+
+Z tych samych wejść strona główna wie, gdzie uczeń skończył, i pokazuje „Kontynuuj” (`src/lib/next-step.ts`): niedokończone zadanie, następne w lekcji albo następna lekcja. Uczeń czyta swoje wejścia dopiero po migracji `20261222120000_lms_quiz_answers.sql`; bez niej miejsce wynika z samych prób. Imię do powitania uczeń wpisuje na stronie Konto (`user_metadata.lms_name`).
+
+Supabase oddaje najwyżej 1000 wierszy na zapytanie i nic o tym nie mówi, dlatego listy, które rosną z każdym kliknięciem (próby, wejścia), czyta się przez `allRows()` z `src/lib/paging.ts`.
 
 ## Supabase
 

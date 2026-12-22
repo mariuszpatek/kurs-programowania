@@ -76,7 +76,15 @@ import { url } from '../lib/url';
 
         const taskList = el('div', '', 'tasks');
         renderTaskList(taskList, course, lessonTasks, statuses);
-        card.append(taskList);
+        if (lessonTasks.length && done === lessonTasks.length) {
+          // a finished lesson takes one line, so the current one is not far down the page
+          const fold = el('details', '', 'finished') as HTMLDetailsElement;
+          fold.open = location.hash === `#${card.id}`;
+          fold.append(el('summary', 'Wszystkie zadania zaliczone'), taskList);
+          card.append(fold);
+        } else {
+          card.append(taskList);
+        }
         return card;
       }),
     );
@@ -111,6 +119,14 @@ import { url } from '../lib/url';
   }
   .lessons :global(.tasks) {
     margin: 20px 0 8px;
+  }
+  .lessons :global(.finished) {
+    margin: 14px 0 8px;
+  }
+  .lessons :global(.finished summary) {
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--ok);
   }
   .lessons :global(.notes) {
     height: 38px;

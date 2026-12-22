@@ -1,17 +1,35 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { url } from '../lib/url';
 ---
 
 <Layout title="Kursy">
   <p class="eyebrow">Twoje kursy</p>
   <h1 id="greeting">Cześć!</h1>
   <p class="lead">Tematy z lekcji i zadania na czas między nimi. Kod piszesz i sprawdzasz od razu tutaj.</p>
+  <p class="muted" id="name-hint" hidden>Chcesz, żeby strona witała Cię po imieniu? <a href={url('account/')}>Wpisz je na stronie Konto</a>.</p>
+  <a class="card resume" id="resume" href="#" hidden>
+    <span>
+      <span class="eyebrow" id="resume-label"></span>
+      <strong id="resume-title"></strong>
+      <span class="muted" id="resume-where"></span>
+    </span>
+    <span class="button primary" id="resume-button"></span>
+  </a>
+  <p class="muted" id="all-done" hidden>Wszystko, co masz odblokowane, jest zrobione.</p>
   <div id="courses" class="courses"></div>
 </Layout>
 
 <script>
-  import { requireAccess, lessons, tasks, coursePath, courseLabel, type Course } from '../lib/content';
-  import { taskStatuses } from '../lib/progress';
+  import { requireAccess, lessons, tasks, coursePath, courseLabel, lessonPath, taskPath, type Course, type Lesson, type Task } from '../lib/content';
+  import { taskStatuses, type TaskStatus } from '../lib/progress';
+  import { resumeAt } from '../lib/next-step';
+  import { lastPlace } from '../lib/visits';
+  import { currentUser } from '../lib/supabase';
+  import { cleanName, greeting, NAME_FIELD } from '../lib/student-name';
+
+  const $ = (id: string) => document.getElementById(id)!;
+  type CourseState = { course: Course; lessons: Lesson[]; tasks: Task[]; statuses: Map<string, TaskStatus> };
 
   const el = (tag: string, text = '', className = '') => {
     const e = document.createElement(tag);
@@ -20,9 +38,34 @@ import Layout from '../layouts/Layout.astro';
     return e;
   };
 
-  async function courseCard(course: Course, unlocked: number | null) {
+  async function courseState(course: Course): Promise<CourseState> {
     const [ls, ts] = await Promise.all([lessons(course.id), tasks(course.id)]);
-    const statuses = await taskStatuses(ts.map((t) => t.id));
+    return { course, lessons: ls, tasks: ts, statuses: await taskStatuses(ts.map((t) => t.id)) };
+  }
+
+  /** "Kontynuuj": where the student stopped, in the course opened last; a finished course gives way to the next one. */
+  async function showResume(states: CourseState[]) {
+    const last = await lastPlace();
+    const worked = (s: CourseState) => [...s.statuses.values()].some((status) => status !== 'todo');
+    const recent = states.find((s) => s.course.id === last?.course_id) ?? states.find(worked);
+    const order = recent ? [recent, ...states.filter((s) => s !== recent)] : states;
+    for (const s of order) {
+      const step = resumeAt(s.lessons, s.tasks, s.statuses, s.course.id === last?.course_id ? last : null);
+      if (!step) continue;
+      const isTask = 'task' in step;
+      const number = isTask ? step.task.lesson_number : step.lesson.number;
+      ($('resume') as HTMLAnchorElement).href = isTask ? taskPath(s.course, step.task) : lessonPath(s.course, number);
+      $('resume-label').textContent = recent ? 'Kontynuuj' : 'Zacznij tutaj';
+      $('resume-title').textContent = isTask ? step.task.title : step.lesson.title;
+      $('resume-where').textContent = `${s.course.title} · lekcja ${number}${isTask ? `, zadanie ${step.task.number}` : ''}`;
+      $('resume-button').textContent = isTask ? 'Do zadania →' : 'Do lekcji →';
+      $('resume').hidden = false;
+      return;
+    }
+    $('all-done').hidden = !states.some((s) => s.tasks.length);
+  }
+
+  function courseCard({ course, lessons: ls, tasks: ts, statuses }: CourseState, unlocked: number | null) {
     const done = ts.filter((t) => statuses.get(t.id) === 'done').length;
 
     const card = el('a', '', 'course card') as HTMLAnchorElement;
@@ -47,8 +90,9 @@ import Layout from '../layouts/Layout.astro';
 
   requireAccess().then(async (access) => {
     if (!access) return;
-    const name = access.email.split('@')[0];
-    document.getElementById('greeting')!.textContent = `Cześć, ${name}!`;
+    const name = cleanName((await currentUser())?.user_metadata[NAME_FIELD]);
+    $('greeting').textContent = greeting(name);
+    $('name-hint').hidden = Boolean(name);
     const list = document.getElementById('courses')!;
     const courses = access.courses;
     if (!courses.length) {
@@ -56,12 +100,42 @@ import Layout from '../layouts/Layout.astro';
       return;
     }
     const enrolled = new Map(access.enrollments.map((e) => [e.course_id, e.unlocked_through]));
-    const cards = await Promise.all(courses.map((c) => courseCard(c, enrolled.get(c.id) ?? null)));
-    list.replaceChildren(...cards);
+    const states = await Promise.all(courses.map(courseState));
+    list.replaceChildren(...states.map((s) => courseCard(s, enrolled.get(s.course.id) ?? null)));
+    if (!access.isTeacher) await showResume(states);
   });
 </script>
 
 <style>
+  .resume {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px 24px;
+    margin-top: 32px;
+    padding: 20px 26px;
+    color: var(--text);
+    border-color: var(--accent);
+  }
+  .resume:hover {
+    text-decoration: none;
+  }
+  .resume > span:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .resume strong {
+    font-size: 1.2rem;
+  }
+  .resume .muted {
+    font-size: 14px;
+  }
+  #name-hint,
+  #all-done {
+    font-size: 14.5px;
+  }
   .courses {
     display: grid;
     gap: 16px;

@@ -33,6 +33,10 @@ import Explain from '../components/Explain.astro';
         <span class="eyebrow">Następne</span>
         <a href="#"></a>
       </p>
+      <p class="passed-next" id="passed-next" role="status" hidden>
+        <span></span>
+        <a class="button primary" href="#"></a>
+      </p>
     </div>
     <div class="work">
       <Workspace />
@@ -45,7 +49,7 @@ import Explain from '../components/Explain.astro';
 
 <script>
   import { recordVisit } from '../lib/visits';
-  import { requireAccess, courseBySlug, lessons, tasks, taskNote, lessonPath, lessonTasksPath, taskPath } from '../lib/content';
+  import { requireAccess, courseBySlug, lessons, tasks, taskNote, coursePath, lessonPath, lessonTasksPath, taskPath } from '../lib/content';
   import { renderMarkdown, enhanceContent } from '../lib/markdown';
   import { mountWorkspace } from '../lib/workspace';
   import { mountPredict } from '../lib/predict';
@@ -55,7 +59,8 @@ import Explain from '../components/Explain.astro';
   import { mountAssistant } from '../lib/assistant';
   import { mountHints } from '../lib/hints';
   import { languageById } from '../lib/languages';
-import { param } from '../lib/url';
+  import { afterTask } from '../lib/next-step';
+  import { param } from '../lib/url';
 
   const $ = (id: string) => document.getElementById(id)!;
 
@@ -98,13 +103,29 @@ import { param } from '../lib/url';
     }
     const language = languageById(course.language);
 
-    const next = all[index + 1];
-    if (next && next.lesson_number === task.lesson_number) {
+    const next = afterTask(task, courseLessons, all);
+    const goOn = next && ('task' in next
+      ? { href: taskPath(course, next.task), title: next.task.title, info: 'Następne zadanie:' }
+      : { href: lessonPath(course, next.lesson.number), title: next.lesson.title, info: `To było ostatnie zadanie tej lekcji. Lekcja ${next.lesson.number}:` });
+    if (goOn) {
       const link = $('task-next').querySelector('a')!;
-      link.href = taskPath(course, next);
-      link.textContent = `${next.title} →`;
+      link.href = goOn.href;
+      link.textContent = `${goOn.title} →`;
       $('task-next').hidden = false;
     }
+
+    // the way on, right under the result, from the moment the task is passed
+    const passedNext = $('passed-next');
+    const { href, title, info } = goOn ?? { href: coursePath(course), title: 'Wróć do kursu', info: 'To było ostatnie zadanie, które masz odblokowane.' };
+    passedNext.querySelector('span')!.textContent = info;
+    passedNext.querySelector('a')!.href = href;
+    passedNext.querySelector('a')!.textContent = `${title} →`;
+    const under = { code: '.workspace .verdict', predict: '.predict .verdict', local: '.local-task .actions', choice: '#task-body', explain: '.explain' }[task.kind];
+    document.querySelector(under)!.after(passedNext);
+    window.addEventListener('kurs:attempt', (e) => {
+      const attempt = (e as CustomEvent<{ taskId: string; passed: boolean }>).detail;
+      if (attempt.taskId === task.id) passedNext.hidden = !attempt.passed;
+    });
 
     if (task.kind === 'predict') {
       mountPredict(document.querySelector('.predict')!, task, language);
@@ -224,6 +245,22 @@ import { param } from '../lib/url';
     margin: 32px 0 0;
     padding-top: 20px;
     border-top: 1px solid var(--line);
+  }
+
+  .passed-next {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin: 12px 0 16px;
+    font-size: 14.5px;
+    color: var(--text-2);
+  }
+  .passed-next a {
+    height: auto;
+    min-height: 34px;
+    padding: 8px 14px;
+    line-height: 1.3;
   }
 
   /* "Pełny ekran" (src/lib/fullscreen.ts, the button on the editor's bar): the text with the hints and Kodek

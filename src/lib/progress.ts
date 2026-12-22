@@ -1,5 +1,6 @@
 // Attempts live in Supabase (the teacher sees them); unsent drafts stay in this browser only.
 import { supabase, currentUser } from './supabase';
+import { allRows } from './paging';
 
 const draftKey = (key: string) => `kurs:draft:${key}`;
 
@@ -44,8 +45,10 @@ export async function taskStatuses(taskIds: string[]): Promise<Map<string, TaskS
   const result = new Map<string, TaskStatus>(taskIds.map((id) => [id, 'todo']));
   const user = await currentUser();
   if (!user || !taskIds.length) return result;
-  const { data } = await supabase.from('lms_attempts').select('task_id, passed').eq('user_id', user.id).in('task_id', taskIds);
-  for (const a of data ?? []) {
+  const { data } = await allRows((from, to) =>
+    supabase.from('lms_attempts').select('task_id, passed').eq('user_id', user.id).in('task_id', taskIds).order('id').range(from, to),
+  );
+  for (const a of data) {
     if (a.passed) result.set(a.task_id, 'done');
     else if (result.get(a.task_id) !== 'done') result.set(a.task_id, 'started');
   }
