@@ -4,6 +4,7 @@
 import { escapeHtml } from './highlight';
 import { python } from './python';
 import type { Language } from './types';
+import { NO_CODE } from '../../../supabase/functions/_shared/course-kind';
 
 const languages: Language[] = [python];
 
@@ -11,8 +12,9 @@ const languages: Language[] = [python];
 function plainLanguage(id: string): Language {
   return {
     id,
-    label: id,
-    aliases: [id],
+    // a course without programming has no language to show
+    label: id === NO_CODE ? '' : id,
+    aliases: [id === NO_CODE ? '' : id],
     fileName: 'kod.txt',
     editorExtension: () => [],
     highlight: escapeHtml,

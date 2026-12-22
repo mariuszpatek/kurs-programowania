@@ -15,7 +15,7 @@ const option = (name, fallback) => {
 };
 const [slug, title] = args.filter((a, i) => !a.startsWith('--') && !args[i - 1]?.startsWith('--'));
 if (!slug || !title || !/^[a-z0-9-]+$/.test(slug)) {
-  console.error('Usage: npm run new-course -- <slug> "<title>" [--language python] [--level Podstawy]\nslug: lowercase letters, digits and dashes');
+  console.error('Usage: npm run new-course -- <slug> "<title>" [--language python|none] [--level Podstawy]\nslug: lowercase letters, digits and dashes');
   process.exit(1);
 }
 
@@ -41,6 +41,8 @@ writeFileSync(join(dir, 'tutor-prompt.md'), tutorPrompt);
 
 console.log(`Kurs utworzony: ${dir}`);
 console.log(`Dalej: popraw course.yaml i tutor-prompt.md, potem npm run new-lesson -- ${slug}`);
-if (language !== 'python') {
+if (language === 'none') {
+  console.log('Kurs bez programowania: popraw tutor-prompt.md (skopiowany z kursu programowania), zadania tylko choice, local i explain.');
+} else if (language !== 'python') {
   console.log(`Uwaga: język „${language}” nie ma jeszcze uruchamiania w przeglądarce ani walidatora (src/lib/languages, scripts/sync-content.mjs).`);
 }

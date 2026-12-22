@@ -4,13 +4,16 @@
 
 <div class="local-task" hidden>
   <div class="card local-card">
-    <p class="eyebrow">Na komputerze</p>
-    <p class="local-lead">
+    <p class="eyebrow" data-no-code="Poza stroną">Na komputerze</p>
+    <p
+      class="local-lead"
+      data-no-code="To zadanie robisz poza tą stroną, w pracy albo w czacie z AI: polecenie jest obok. Potem opisz tu w kilku zdaniach, co wyszło. Bez prawdziwych danych firmy i klientów."
+    >
       To zadanie robisz u siebie: polecenie i kryteria są obok. Gdy skończysz, wklej link do repozytorium albo opisz krótko, co zrobiłeś i co
       wyszło.
     </p>
     <label class="eyebrow" for="handin">Twoja praca</label>
-    <textarea id="handin" rows="6" spellcheck="true" placeholder="https://github.com/… albo kilka zdań: co działa, czego nie udało się zrobić, czego się nauczyłeś"
+    <textarea id="handin" rows="6" spellcheck="true" data-no-code-placeholder="Kilka zdań: co wyszło, co zaskoczyło, co jest niejasne" placeholder="https://github.com/… albo kilka zdań: co działa, czego nie udało się zrobić, czego się nauczyłeś"
     ></textarea>
     <div class="actions">
       <span class="status muted" role="status"></span>

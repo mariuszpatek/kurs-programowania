@@ -8,7 +8,10 @@ import { TUTOR_NAME } from '../lib/tutor-name';
 <section class="assistant" hidden>
   <details open>
     <summary class="eyebrow">{TUTOR_NAME}, pomoc przy zadaniu</summary>
-    <p class="muted intro">
+    <p
+      class="muted intro"
+      data-no-code={`${TUTOR_NAME} to AI, który podpowiada, od czego zacząć, i dopytuje, ale nie poda gotowej odpowiedzi. Widzi treść zadania i Twoje odpowiedzi na tej stronie. Nie wklejaj prawdziwych danych firmy ani klientów.`}
+    >
       {TUTOR_NAME} to AI, który podpowiada, od czego zacząć, i tłumaczy błędy, ale nie poda gotowego rozwiązania. Widzi treść zadania, Twój kod i wynik ostatniego sprawdzenia.
     </p>
     <div class="chat-host"></div>

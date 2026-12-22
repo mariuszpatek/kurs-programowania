@@ -946,6 +946,16 @@
   font-weight: 400;
 }
 
+/* a course without programming: answers are sentences, one under another */
+.no-code .quiz-options {
+  flex-direction: column;
+}
+
+.no-code .quiz-option {
+  justify-content: flex-start;
+  font-family: var(--sans);
+}
+
 .quiz-letter {
   display: inline-grid;
   place-items: center;
@@ -1015,4 +1025,101 @@
 
 .quiz-explanation.wrong .quiz-verdict {
   color: var(--bad);
+}
+
+/* ---------- "Następne słowo": a ```słowo example (src/lib/next-word.ts) ---------- */
+
+.next-word {
+  margin: 0 0 24px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.next-word figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.next-word figcaption span {
+  color: var(--text-3);
+  font-weight: 400;
+}
+
+/* room for a second line, so the choices do not jump when the sentence wraps */
+.next-word-sentence {
+  min-height: 3.2em;
+  margin: 0 0 14px;
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+
+.next-word-sentence mark {
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: inherit;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.next-word-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  background: var(--accent);
+  vertical-align: text-bottom;
+}
+
+.next-word-choices {
+  display: grid;
+  gap: 8px;
+}
+
+/* the filled part of a choice is as wide as the word is likely */
+.next-word-choice {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  height: auto;
+  min-height: 42px;
+  padding: 8px 14px;
+  background: linear-gradient(to right, color-mix(in srgb, var(--accent) 12%, transparent) var(--share), transparent var(--share)) var(--surface);
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+}
+
+.next-word-percent {
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.next-word-rest {
+  color: var(--text-3);
+  font-size: 13px;
+  text-align: right;
+}
+
+.next-word-note {
+  margin: 0;
+  padding: 12px 16px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--surface-2);
+}
+
+.next-word-note[hidden] {
+  display: none;
+}
+
+.next-word-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
 }

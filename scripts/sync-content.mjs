@@ -16,6 +16,7 @@ import { spawnSync } from 'node:child_process';
 import { createClient } from '@supabase/supabase-js';
 import { Marked } from 'marked';
 import { contentRoot, courseDirs, loadCourse } from './content.mjs';
+import { choiceChecks, nextWordProblems, noCodeProblems } from './course-checks.mjs';
 
 /** Per-language validator scripts: read { tasks, lessons } as JSON on stdin, exit 1 on problems. */
 const VALIDATORS = {
@@ -110,27 +111,21 @@ function checkQuizzes(docs) {
   return ok;
 }
 
-/** A "choice" task is questions: a ```python block, right under it a quiz. Adds choice_checks (code and the [x]
- * answer) for the validator, which runs the code and compares; several printed lines are written "10, 20, 30". */
-function prepareChoiceTasks(tasks) {
-  let ok = true;
-  for (const task of tasks.filter((t) => t.kind === 'choice')) {
-    const fail = (message) => {
-      console.error(`  ✗ zadanie ${task.slug}: ${message}`);
-      ok = false;
-    };
-    const blocks = new Marked().lexer(task.body_md).filter((t) => t.type !== 'space');
-    task.choice_checks = [];
-    blocks.forEach((token, i) => {
-      if (token.type !== 'list' || !token.items.every((item) => item.task)) return;
-      const code = blocks[i - 1];
-      if (code?.type !== 'code' || !/^(python|py)\b/.test(code.lang ?? '')) return fail('pytanie musi stać zaraz pod blokiem ```python z kodem');
-      const right = token.items.find((item) => item.checked);
-      if (right) task.choice_checks.push({ code: code.text, answer: right.text.split('\n')[0].replaceAll('`', '').trim() });
-    });
-    if (!blocks.some((t) => t.type === 'list' && t.items.every((item) => item.task))) fail('zadanie z wyborem (kind: choice) nie ma żadnego pytania z listą [ ] / [x]');
-  }
-  return ok;
+/** Prints problems found by course-checks.mjs; true when there are none. */
+function report(problems) {
+  for (const problem of problems) console.error(`  ✗ ${problem}`);
+  return !problems.length;
+}
+
+/** Adds choice_checks to every "choice" task: what the validator has to run and compare. */
+function prepareChoiceTasks(tasks, coding) {
+  return report(
+    tasks.filter((t) => t.kind === 'choice').flatMap((task) => {
+      const { problems, checks } = choiceChecks(task.body_md, coding);
+      task.choice_checks = checks;
+      return problems.map((problem) => `zadanie ${task.slug}: ${problem}`);
+    }),
+  );
 }
 
 /** An "explain" task needs the teacher's key: the friend asks by it and the summary grades by it. */
@@ -152,15 +147,20 @@ let ok = true;
 for (const { course, lessons, tasks, teacherNotes, unusedDrawings } of courses) {
   console.log(`${course.title} (${course.slug}): ${lessons.length} lekcji, ${tasks.length} zadań`);
   if (unusedDrawings.length) console.warn(`  ! rysunki, których nie ma w żadnej lekcji: ${unusedDrawings.join(', ')}`);
-  ok = prepareChoiceTasks(tasks) && ok;
+  // language: none is a course without programming: nothing to run, so no validator script
+  const coding = course.language !== 'none';
+  ok = prepareChoiceTasks(tasks, coding) && ok;
   ok = checkExplainTasks(tasks) && ok;
-  ok = validate(course.language, tasks, lessons) && ok;
+  ok = (coding ? validate(course.language, tasks, lessons) : report(noCodeProblems(tasks, lessons))) && ok;
   ok = checkNoteMarkers(lessons, teacherNotes) && ok;
   ok = checkTaskMarkers(lessons, tasks) && ok;
-  ok = checkQuizzes([
+  const docs = [
     ...lessons.map((l) => ({ where: `lekcja ${l.number}`, body_md: l.body_md })),
     ...tasks.map((t) => ({ where: `zadanie ${t.slug}`, body_md: t.body_md })),
-  ]) && ok;
+  ];
+  ok = checkQuizzes(docs) && ok;
+  ok = report(docs.flatMap((d) => nextWordProblems(d.body_md).map((problem) => `${d.where}: ${problem}`))) && ok;
+  if (!coding && ok) console.log('  OK: kurs bez programowania, sprawdzone pytania, przykłady i rodzaje zadań');
 }
 if (!ok) {
   console.error('Walidacja nie przeszła, nic nie zostało wgrane.');

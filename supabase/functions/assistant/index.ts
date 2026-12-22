@@ -54,13 +54,13 @@ Deno.serve(async (req) => {
   if (!task) return json({ error: 'Nie ma takiego zadania. Odśwież stronę.' }, 404);
   if (task.kind === 'explain') return json({ error: 'W tym zadaniu rozmawiasz z Robciem.' }, 400);
   const [{ data: course }, { data: lessons }, { data: hintViews }] = await Promise.all([
-    admin.from('lms_courses').select('title, level, assistant_notes').eq('id', task.course_id).maybeSingle(),
+    admin.from('lms_courses').select('title, level, assistant_notes, language').eq('id', task.course_id).maybeSingle(),
     admin.from('lms_lessons').select('number, title, topics').eq('course_id', task.course_id).lte('number', task.lesson_number).order('number'),
     supabase.from('lms_hint_views').select('hint_index').eq('user_id', auth.user.id).eq('task_id', task.id),
   ]);
   const system = tutorSystem(
     { ...task, predict_code: task.predict_code ?? '', hints: task.hints ?? [] },
-    { title: course?.title ?? '', level: course?.level ?? '', assistant_notes: course?.assistant_notes ?? '' },
+    { title: course?.title ?? '', level: course?.level ?? '', assistant_notes: course?.assistant_notes ?? '', language: course?.language },
     lessons ?? [],
     { code: String(body?.code ?? ''), result: String(body?.result ?? ''), hintsOpened: new Set((hintViews ?? []).map((h) => h.hint_index)).size },
   );

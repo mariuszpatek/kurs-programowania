@@ -55,14 +55,14 @@ Deno.serve(async (req) => {
   // the teacher sees every lesson; Bajtek answers them as a student reading this lesson would be answered
   const visible = (lessons ?? []).filter((l) => !isTeacher || l.number <= current);
   if (!visible.some((l) => l.number === current)) return json({ error: 'Nie ma takiej lekcji. Odśwież stronę.' }, 404);
-  const { data: course } = await admin.from('lms_courses').select('title, level, assistant_notes').eq('id', courseId).maybeSingle();
+  const { data: course } = await admin.from('lms_courses').select('title, level, assistant_notes, language').eq('id', courseId).maybeSingle();
   const notesLessons: NotesLesson[] = visible.map((l) => ({
     ...l,
     topics: l.topics ?? [],
     tasks: (tasks ?? []).filter((t) => t.lesson_number === l.number),
   }));
   const system = bajtekSystem(
-    { title: course?.title ?? '', level: course?.level ?? '', assistant_notes: course?.assistant_notes ?? '' },
+    { title: course?.title ?? '', level: course?.level ?? '', assistant_notes: course?.assistant_notes ?? '', language: course?.language },
     notesLessons,
     current,
   );

@@ -57,6 +57,8 @@ npm run new-lesson -- python-zaawansowany
 
 Kurs w innym języku (`--language csharp`) działa od razu jako lekcje i zadania do czytania. Żeby kod dało się uruchamiać i sprawdzać na stronie, trzeba dopisać język w `src/lib/languages/` (tryb edytora, kolorowanie, runner) i walidator w `scripts/sync-content.mjs` (`VALIDATORS`).
 
+Kurs bez programowania ma `language: none`: zadania tylko `choice` (pytaniem jest tekst zamiast kodu), `local` i `explain`, a asystenci i teksty na stronie nie mówią o kodzie (`supabase/functions/_shared/course-kind.ts`, `src/lib/no-code.ts`). Migracji nie trzeba, ale funkcje `assistant`, `lesson-assistant` i `explain` trzeba wdrożyć jeszcze raz.
+
 ### Kod w treści lekcji
 
 | Blok | Wygląd |
@@ -67,6 +69,7 @@ Kurs w innym języku (`--language csharp`) działa od razu jako lekcje i zadania
 | ```` ```output ```` | wynik programu w stylu konsoli |
 | ```` ```error ```` | komunikat błędu w stylu konsoli, na czerwono |
 | ```` ``` ```` | zwykły tekst z przyciskiem „Kopiuj” |
+| ```` ```słowo ```` | „Następne słowo”: zdanie, które rośnie po kliknięciu jednego z kilku słów z procentami (`src/lib/next-word.ts`, składnia w `src/lib/next-word-tree.mjs`) |
 
 Blok kodu, po którym od razu jest `output` albo `error`, wyświetla się jako jedna karta: kod, a pod nim wynik.
 

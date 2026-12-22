@@ -59,6 +59,7 @@ import Explain from '../components/Explain.astro';
   import { mountAssistant } from '../lib/assistant';
   import { mountHints } from '../lib/hints';
   import { languageById } from '../lib/languages';
+  import { isCoding, useNoCodeTexts } from '../lib/no-code';
   import { afterTask } from '../lib/next-step';
   import { param } from '../lib/url';
 
@@ -78,6 +79,7 @@ import Explain from '../components/Explain.astro';
     const lesson = courseLessons.find((l) => l.number === task.lesson_number);
 
     recordVisit(access, { courseId: course.id, lessonNumber: task.lesson_number, taskId: task.id });
+    if (!isCoding(course.language)) useNoCodeTexts();
     document.title = `${task.title} · Kurs programowania`;
     ($('back') as HTMLAnchorElement).href = lessonTasksPath(course, task.lesson_number);
     $('back').textContent = `← Zadania z lekcji ${task.lesson_number}`;
@@ -167,7 +169,7 @@ import Explain from '../components/Explain.astro';
       };
       $('fold-text').addEventListener('click', () => foldText(!layout.classList.contains('text-folded')));
     }
-    void mountAssistant(task.id);
+    void mountAssistant(task.id, isCoding(course.language));
   });
 </script>
 

@@ -3,6 +3,7 @@
 // so the browser cannot mark the task as passed by itself.
 import Anthropic from 'npm:@anthropic-ai/sdk@1';
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { isCoding } from '../_shared/course-kind.ts';
 import {
   OPENER,
   SUMMARY_SCHEMA,
@@ -83,7 +84,7 @@ Deno.serve(async (req) => {
 
   // the level: course, lesson and topics covered up to it (also lessons the student cannot open yet don't count)
   const [{ data: course }, { data: lessons }] = await Promise.all([
-    admin.from('lms_courses').select('title').eq('id', task.course_id).maybeSingle(),
+    admin.from('lms_courses').select('title, language').eq('id', task.course_id).maybeSingle(),
     admin
       .from('lms_lessons')
       .select('number, title, topics')
@@ -92,7 +93,7 @@ Deno.serve(async (req) => {
       .order('number'),
   ]);
   const level = levelText(course?.title ?? '', task.lesson_number, lessons ?? []);
-  const explainTask = { title: task.title, body_md: task.body_md, level };
+  const explainTask = { title: task.title, body_md: task.body_md, level, coding: isCoding(course?.language) };
 
   const messages = cleanMessages(body?.messages);
   const said = studentMessages(messages);

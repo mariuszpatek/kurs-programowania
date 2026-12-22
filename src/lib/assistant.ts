@@ -8,7 +8,7 @@ import { taskState } from './state';
 import { bubble, createChat, savedMessages, typing, type Message } from './chat-window';
 import { TUTOR_NAME } from './tutor-name';
 
-export async function mountAssistant(taskId: string) {
+export async function mountAssistant(taskId: string, coding = true) {
   const root = document.querySelector<HTMLElement>('.assistant');
   if (!root) return;
   const { data: enabled } = await supabase.rpc('lms_assistant_enabled');
@@ -44,7 +44,7 @@ export async function mountAssistant(taskId: string) {
   const greet = () => chat.addMessage({ role: 'ai', text: `Cześć, tu ${TUTOR_NAME}. Napisz, z czym masz kłopot. Podpowiem, ale rozwiązanie zostawię Tobie.` });
 
   await import('deep-chat');
-  const chat = createChat({ name: TUTOR_NAME, placeholder: 'Np. Co znaczy ten błąd? Od czego zacząć?', height: '380px', characterLimit: 2000 });
+  const chat = createChat({ name: TUTOR_NAME, placeholder: coding ? 'Np. Co znaczy ten błąd? Od czego zacząć?' : 'Np. Od czego zacząć? Czego tu szukać?', height: '380px', characterLimit: 2000 });
   chat.history = history.map(bubble);
   chat.connect = {
     handler: async (body, signals) => {

@@ -6,7 +6,7 @@ import { url } from '../lib/url';
 <Layout title="Kursy">
   <p class="eyebrow">Twoje kursy</p>
   <h1 id="greeting">Cześć!</h1>
-  <p class="lead">Tematy z lekcji i zadania na czas między nimi. Kod piszesz i sprawdzasz od razu tutaj.</p>
+  <p class="lead" data-no-code="Tematy z lekcji i zadania na czas między nimi. Większość robisz od razu tutaj.">Tematy z lekcji i zadania na czas między nimi. Kod piszesz i sprawdzasz od razu tutaj.</p>
   <p class="muted" id="name-hint" hidden>Chcesz, żeby strona witała Cię po imieniu? <a href={url('account/')}>Wpisz je na stronie Konto</a>.</p>
   <a class="card resume" id="resume" href="#" hidden>
     <span>
@@ -23,6 +23,7 @@ import { url } from '../lib/url';
 <script>
   import { requireAccess, lessons, tasks, coursePath, courseLabel, lessonPath, taskPath, type Course, type Lesson, type Task } from '../lib/content';
   import { taskStatuses, type TaskStatus } from '../lib/progress';
+  import { isCoding, useNoCodeTexts } from '../lib/no-code';
   import { resumeAt } from '../lib/next-step';
   import { lastPlace } from '../lib/visits';
   import { currentUser } from '../lib/supabase';
@@ -99,6 +100,7 @@ import { url } from '../lib/url';
       list.append(el('p', 'Nie ma jeszcze żadnych kursów.', 'muted'));
       return;
     }
+    if (!courses.some((c) => isCoding(c.language))) useNoCodeTexts();
     const enrolled = new Map(access.enrollments.map((e) => [e.course_id, e.unlocked_through]));
     const states = await Promise.all(courses.map(courseState));
     list.replaceChildren(...states.map((s) => courseCard(s, enrolled.get(s.course.id) ?? null)));

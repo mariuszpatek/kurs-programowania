@@ -1,0 +1,52 @@
+// Checks of course content that need no Python, used by sync-content.mjs. They return the problems as sentences.
+import { Marked } from 'marked';
+import { parseNextWord } from '../src/lib/next-word-tree.mjs';
+
+const isQuiz = (token) => token?.type === 'list' && token.items.every((item) => item.task);
+
+/** A "choice" task is questions, each with a quiz right under it. On a programming course a question is a
+ * ```python block; `checks` (the code and the [x] answer) go to the validator, which runs the code and compares;
+ * several printed lines are written "10, 20, 30". On a course without programming a question is text. */
+export function choiceChecks(body_md, coding) {
+  const problems = [];
+  const checks = [];
+  const blocks = new Marked().lexer(body_md).filter((t) => t.type !== 'space');
+  blocks.forEach((token, i) => {
+    if (!isQuiz(token)) return;
+    const question = blocks[i - 1];
+    if (!coding) {
+      if (!question || isQuiz(question) || ['heading', 'hr'].includes(question.type)) problems.push(`nad odpowiedziami „${token.items[0].text.split('\n')[0]}…” nie ma pytania`);
+      return;
+    }
+    if (question?.type !== 'code' || !/^(python|py)\b/.test(question.lang ?? '')) return void problems.push('pytanie musi stać zaraz pod blokiem ```python z kodem');
+    const right = token.items.find((item) => item.checked);
+    if (right) checks.push({ code: question.text, answer: right.text.split('\n')[0].replaceAll('`', '').trim() });
+  });
+  if (!blocks.some(isQuiz)) problems.push('zadanie z wyborem (kind: choice) nie ma żadnego pytania z listą [ ] / [x]');
+  return { problems, checks };
+}
+
+/** A course with `language: none` has nothing to run: no code tasks, tests or runnable examples. */
+export function noCodeProblems(tasks, lessons) {
+  const hasPython = (md) => /^\s*```(python|py)\b/m.test(md);
+  return [
+    ...tasks.filter((t) => ['code', 'predict'].includes(t.kind) || t.tests).map((t) => `zadanie ${t.slug}: kurs bez programowania nie ma zadań z kodem (kind: choice, local albo explain)`),
+    ...tasks.filter((t) => hasPython(t.body_md)).map((t) => `zadanie ${t.slug}: blok \`\`\`python w kursie bez programowania`),
+    ...lessons.filter((l) => hasPython(l.body_md)).map((l) => `lekcja ${l.number}: blok \`\`\`python w kursie bez programowania`),
+  ];
+}
+
+/** Every ```słowo example must be a tree the page can show (src/lib/next-word-tree.mjs). */
+export function nextWordProblems(body_md) {
+  const problems = [];
+  const lexer = new Marked();
+  lexer.walkTokens(lexer.lexer(body_md), (token) => {
+    if (token.type !== 'code' || token.lang !== 'słowo') return;
+    try {
+      parseNextWord(token.text);
+    } catch (err) {
+      problems.push(`przykład „następne słowo”: ${err.message}`);
+    }
+  });
+  return problems;
+}

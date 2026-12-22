@@ -1,7 +1,8 @@
 // Reading course folders, shared by sync-content.mjs, new-course.mjs and new-lesson.mjs.
 //
 // <content root>/                     default ../korepetycje_python/platforma (or CONTENT_DIR in .env)
-//   <course>/course.yaml              slug, title, language, level, description, position? (step in the learning path)
+//   <course>/course.yaml              slug, title, language, level, description, position? (step in the learning path);
+//                                     language: none = a course without programming (only choice, local and explain tasks)
 //   <course>/tutor-prompt.md          prompt the student copies into their own AI chat ("Pomoc z AI" in a lesson);
 //                                     {{topics}} = topics of lessons so far
 //   <course>/assistant.md             note for the tutor at tasks (supabase/functions/assistant): who the students
@@ -14,8 +15,8 @@
 //   <course>/tasks/01/01-name.md      frontmatter: title, number, kind, in_class?, starter_code?, predict_code?, hints?
 //                                     local: done on the student's computer, no tests; the student hands in a link or a description
 //                                     hints: list of graded hints, the student opens them after failed checks
-//                                     kind: code (default), predict, or choice: ```python blocks, each with a
-//                                     quiz under it (src/lib/quiz.ts); no solution file
+//                                     kind: code (default), predict, or choice: ```python blocks (text on a course without
+//                                     programming), each with a quiz under it (src/lib/quiz.ts); no solution file
 //                                     explain: "Wytłumacz koledze" chat (supabase/functions/explain); the .teacher.md
 //                                     file is the key the friend asks by, so it is required
 //                                     draft: true makes a new task a draft even in a published lesson
