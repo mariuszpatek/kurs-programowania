@@ -1302,3 +1302,82 @@
   min-height: 3.4em;
   margin: 0 0 10px;
 }
+
+/* ---------- "Okienko zgody": a ```zgoda example (src/lib/consent.ts) ---------- */
+
+.consent {
+  margin: 0 0 24px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.consent figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.consent-count {
+  color: var(--text-3);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.consent-situation {
+  margin: 0 0 12px;
+}
+
+.consent-window {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.consent-asks {
+  margin: 0 0 4px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+/* room for two lines, so the buttons stay in place from window to window */
+.consent-request {
+  min-height: 3.2em;
+  margin: 0 0 12px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.consent-request:focus {
+  outline: none;
+}
+
+.consent-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.consent-answer.good {
+  border-color: var(--ok);
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.consent-answer.bad {
+  border-color: var(--bad);
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+
+.consent-note {
+  min-height: 3.4em;
+  margin: 0 0 10px;
+}

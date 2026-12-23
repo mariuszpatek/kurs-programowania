@@ -72,6 +72,7 @@ Kurs bez programowania ma `language: none`: zadania tylko `choice` (pytaniem jes
 | ```` ```słowo ```` | „Następne słowo”: zdanie, które rośnie po kliknięciu jednego z kilku słów z procentami (`src/lib/next-word.ts`, składnia w `src/lib/next-word-tree.mjs`) |
 | ```` ```klocki ```` | „Polecenie z klocków”: części polecenia do włączania i wyłączania, z odpowiedzią modelu przygotowaną dla każdej kombinacji (`src/lib/prompt-blocks.ts`, składnia w `src/lib/prompt-blocks-data.mjs`) |
 | ```` ```kliknij ```` | „Kliknij w tekście”: szukanie czegoś w mailu albo dokumencie przez klikanie fragmentów, z wyjaśnieniem przy trafieniu i pudle (`src/lib/click-text.ts`, składnia w `src/lib/click-text-data.mjs`) |
+| ```` ```zgoda ```` | „Okienko zgody”: AI prosi o zgodę na działanie, a czytający wybiera „Zezwól raz”, „Zawsze zezwalaj” albo „Odmów” i widzi skutek (`src/lib/consent.ts`, składnia w `src/lib/consent-data.mjs`) |
 
 Blok kodu, po którym od razu jest `output` albo `error`, wyświetla się jako jedna karta: kod, a pod nim wynik.
 

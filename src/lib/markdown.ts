@@ -14,6 +14,7 @@
 //   ```słowo              a sentence that grows word by word, like a model writes (src/lib/next-word-tree.mjs)
 //   ```klocki             parts of a prompt to switch on and off, with prepared answers (src/lib/prompt-blocks-data.mjs)
 //   ```kliknij            a text with fragments to find by clicking (src/lib/click-text-data.mjs)
+//   ```zgoda              an AI asks for permission and each answer shows what it leads to (src/lib/consent-data.mjs)
 // In lessons every example in a language that runs in the browser also gets "Zmień i uruchom"
 // (src/lib/playground.ts): the example opens as an editor in place.
 // A code block directly followed by an output/error block is shown as one "code → result" card.
@@ -36,6 +37,7 @@ import { mountQuizzes, quizHtml, type QuizOption } from './quiz';
 import { mountNextWords, nextWordHtml } from './next-word';
 import { mountPromptBlocks, promptBlocksHtml } from './prompt-blocks';
 import { clickTextHtml, mountClickTexts } from './click-text';
+import { consentHtml, mountConsents } from './consent';
 
 const CONSOLE_FENCES: Record<string, { className: string; caption: string }> = {
   output: { className: 'output', caption: 'Wynik' },
@@ -46,6 +48,7 @@ function codeFigure(text: string, fence: string, flags: string[] = []): string {
   if (fence === 'słowo') return nextWordHtml(text);
   if (fence === 'klocki') return promptBlocksHtml(text, renderMarkdown);
   if (fence === 'kliknij') return clickTextHtml(text);
+  if (fence === 'zgoda') return consentHtml(text);
   const consoleKind = CONSOLE_FENCES[fence];
   if (consoleKind) {
     return `<figure class="code-block ${consoleKind.className}"><figcaption>${consoleKind.caption}</figcaption><pre>${escapeHtml(text)}</pre></figure>`;
@@ -126,6 +129,7 @@ export function enhanceContent(root: HTMLElement, { playground = false } = {}) {
   mountNextWords(root);
   mountPromptBlocks(root);
   mountClickTexts(root);
+  mountConsents(root);
   for (const figure of root.querySelectorAll<HTMLElement>('figure.code-block.copyable')) {
     const next = figure.nextElementSibling;
     if (next?.matches('figure.code-block.output')) {

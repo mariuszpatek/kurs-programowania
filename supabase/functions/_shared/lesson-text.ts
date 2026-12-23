@@ -16,11 +16,13 @@ export function drawingsAsText(md: string): string {
 }
 
 /** "Polecenie z klocków" (```klocki): the parts of the prompt stay, the long prepared answers go.
- * "Kliknij w tekście" (```kliknij): the question and the text stay, what to find in it goes. */
+ * "Kliknij w tekście" (```kliknij): the question and the text stay, what to find in it goes.
+ * "Okienko zgody" (```zgoda): the situation and the requests stay, what each answer leads to goes. */
 export function preparedAnswersAsText(md: string): string {
   return md
     .replace(/^```klocki\n([\s\S]*?)^```$/gm, (_, body: string) => `\`\`\`klocki\n${body.split(/^=(?: .*)?$/m)[0]}\`\`\``)
-    .replace(/^```kliknij\n([\s\S]*?)^```$/gm, (_, body: string) => `\`\`\`kliknij\n${body.split(/^=[ \t]*$/m).slice(0, 2).join('=')}\`\`\``);
+    .replace(/^```kliknij\n([\s\S]*?)^```$/gm, (_, body: string) => `\`\`\`kliknij\n${body.split(/^=[ \t]*$/m).slice(0, 2).join('=')}\`\`\``)
+    .replace(/^```zgoda\n([\s\S]*?)^```$/gm, (_, body: string) => `\`\`\`zgoda\n${body.replace(/^[ \t]*[+-] (?:raz|zawsze|odmów) = .*\n/gm, '')}\`\`\``);
 }
 
 /** "Sprawdź się" markers (<!-- zadanie: 3, 4 -->) as plain text: "Sprawdź się: zadanie 3 (Tytuł)". */

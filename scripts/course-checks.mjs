@@ -1,6 +1,7 @@
 // Checks of course content that need no Python, used by sync-content.mjs. They return the problems as sentences.
 import { Marked } from 'marked';
 import { parseClickText } from '../src/lib/click-text-data.mjs';
+import { parseConsent } from '../src/lib/consent-data.mjs';
 import { parseNextWord } from '../src/lib/next-word-tree.mjs';
 import { parseBlocks } from '../src/lib/prompt-blocks-data.mjs';
 import { parsePromptKey } from '../supabase/functions/_shared/prompt-key.mjs';
@@ -62,6 +63,9 @@ export const promptBlockProblems = (body_md) => exampleProblems(body_md, 'klocki
 
 /** Every fragment of a ```kliknij example must be in its text once (src/lib/click-text-data.mjs). */
 export const clickTextProblems = (body_md) => exampleProblems(body_md, 'kliknij', 'kliknij w tekście', parseClickText);
+
+/** Every window of a ```zgoda example needs all three answers (src/lib/consent-data.mjs). */
+export const consentProblems = (body_md) => exampleProblems(body_md, 'zgoda', 'okienko zgody', parseConsent);
 
 /** A "prompt" task is graded by the criteria in its .teacher.md (supabase/functions/_shared/prompt-key.mjs). */
 export function promptTaskProblems(tasks) {
