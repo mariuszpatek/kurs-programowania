@@ -128,7 +128,7 @@ Rysunek krokowy: `<svg data-steps="3">`, na elementach `data-step="2"` (pojawia 
 
 ### Notatki dla nauczyciela
 
-`lessons/NN.teacher.md` pokazuje się nauczycielowi nad lekcją. Sekcja `## @slug Tytuł` trafia w miejsce znacznika `<!-- nauczyciel: slug -->` w lekcji jako zwijane pole. `tasks/NN/nazwa.teacher.md` to pole „Rozwiązanie i wyjaśnienie” pod zadaniem. Uczeń nie dostaje żadnej z nich (osobne tabele z RLS). Podpowiedzi dla ucznia (`hints:` w zadaniu) odblokowują się po nieudanych sprawdzeniach.
+`lessons/NN.teacher.md` pokazuje się nauczycielowi nad lekcją. Sekcja `## @slug Tytuł` trafia w miejsce znacznika `<!-- nauczyciel: slug -->` w lekcji jako zwijane pole. `tasks/NN/nazwa.teacher.md` to pole „Rozwiązanie i wyjaśnienie” pod zadaniem. Uczeń nie dostaje żadnej z nich (osobne tabele z RLS). Podpowiedzi dla ucznia (`hints:` w zadaniu) odblokowują się po nieudanych sprawdzeniach, a w zadaniu `kind: local`, którego nic nie sprawdza, można je otwierać od razu.
 
 ### Walidacja
 

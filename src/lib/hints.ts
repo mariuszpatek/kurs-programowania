@@ -1,11 +1,10 @@
-// Graded hints under a task. The first unlocks after FIRST_AFTER failed checks, each next one after
-// one more failed check; a teacher, or a student who already passed, can open all of them.
+// Graded hints under a task, opened one by one; hint-rules.ts says when each of them unlocks.
 // Opened hints are saved in lms_hint_views, so the teacher sees them in the dashboard and they stay
 // open on another computer; this browser also remembers them in case saving fails.
 import { supabase, currentUser } from './supabase';
 import { renderMarkdown } from './markdown';
+import { availableHints, lockedHintText } from './hint-rules';
 
-const FIRST_AFTER = 2;
 const openedKey = (taskId: string) => `kurs:hints:${taskId}`;
 
 function loadOpened(taskId: string): number {
@@ -24,9 +23,7 @@ function saveOpened(taskId: string, count: number) {
   }
 }
 
-const plural = (n: number) => (n === 1 ? 'nieudanym sprawdzeniu' : 'nieudanych sprawdzeniach');
-
-export async function mountHints(root: HTMLElement, task: { id: string; hints: string[] }, isTeacher: boolean) {
+export async function mountHints(root: HTMLElement, task: { id: string; kind: string; hints: string[] }, isTeacher: boolean) {
   if (!task.hints?.length) return;
   const user = await currentUser();
   const { data } = user
@@ -43,8 +40,6 @@ export async function mountHints(root: HTMLElement, task: { id: string; hints: s
   const button = root.querySelector<HTMLButtonElement>('.hint-button')!;
   const info = root.querySelector<HTMLParagraphElement>('.hint-info')!;
 
-  const available = () => (isTeacher || passed ? task.hints.length : Math.min(task.hints.length, Math.max(0, failed - FIRST_AFTER + 1)));
-
   function render() {
     opened = Math.min(opened, task.hints.length);
     list.replaceChildren(
@@ -54,15 +49,10 @@ export async function mountHints(root: HTMLElement, task: { id: string; hints: s
         return li;
       }),
     );
-    const canOpen = opened < available();
+    const canOpen = opened < availableHints({ total: task.hints.length, kind: task.kind, failed, passed, isTeacher });
     button.hidden = !canOpen;
     button.textContent = `Pokaż podpowiedź ${opened + 1} z ${task.hints.length}`;
-    if (opened >= task.hints.length) info.textContent = '';
-    else if (canOpen) info.textContent = '';
-    else if (opened === 0) {
-      const left = FIRST_AFTER - failed;
-      info.textContent = `Podpowiedź odblokuje się po ${FIRST_AFTER} ${plural(FIRST_AFTER)}${failed ? ` (zostało ${left})` : ''}. Najpierw spróbuj sam.`;
-    } else info.textContent = 'Kolejna podpowiedź odblokuje się po następnym nieudanym sprawdzeniu.';
+    info.textContent = canOpen || opened >= task.hints.length ? '' : lockedHintText(opened, failed);
     info.hidden = !info.textContent;
   }
 
