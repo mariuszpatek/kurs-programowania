@@ -27,8 +27,12 @@ export function mountLocalTask(root: HTMLElement, task: { id: string }) {
       return;
     }
     button.disabled = true;
-    await saveAttempt(task.id, text, true, { kind: 'local' });
+    status.textContent = 'Zapisuję…';
+    const saved = await saveAttempt(task.id, text, true, { kind: 'local' });
     button.disabled = false;
-    status.textContent = 'Oddane. Nauczyciel zobaczy to w panelu.';
+    status.classList.toggle('failed', !saved);
+    status.textContent = saved
+      ? 'Oddane. Nauczyciel zobaczy to w panelu.'
+      : 'Nie udało się oddać, więc nauczyciel jeszcze tego nie widzi. Sprawdź internet i kliknij „Oddaj” jeszcze raz.';
   });
 }

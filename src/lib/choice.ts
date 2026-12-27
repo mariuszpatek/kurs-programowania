@@ -2,6 +2,7 @@
 // Every pick is saved as an attempt, so hints unlock after wrong ones and the teacher sees them;
 // the attempt that leaves every question answered right is the passing one.
 import { saveAttempt } from './progress';
+import { saveOrSay } from './save-notice';
 import type { QuizAnswer } from './quiz';
 import { taskState } from './state';
 
@@ -15,6 +16,8 @@ export function mountChoice(body: HTMLElement, task: { id: string }) {
     const pick = `Pytanie ${question + 1}: ${letter}) ${answer} (${correct ? 'dobrze' : 'źle'})`;
     picks.push(pick);
     taskState.lastResult = `Odpowiedzi ucznia:\n${picks.join('\n')}\nDobrze rozwiązane pytania: ${solved.size} z ${total}`;
-    void saveAttempt(task.id, pick, solved.size === total, { question: question + 1, letter, answer, correct, solved: solved.size, total });
+    const passed = solved.size === total;
+    const results = { question: question + 1, letter, answer, correct, solved: solved.size, total };
+    void saveOrSay(e.target as HTMLElement, () => saveAttempt(task.id, pick, passed, results));
   });
 }

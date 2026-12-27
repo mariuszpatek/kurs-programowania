@@ -32,10 +32,15 @@ export function hasDraft(key: string): boolean {
   return loadDraft(key) !== null;
 }
 
-export async function saveAttempt(taskId: string, code: string, passed: boolean, results: unknown) {
+/** False when it was not saved: the caller has to say so, because the teacher will not see this attempt. */
+export async function saveAttempt(taskId: string, code: string, passed: boolean, results: unknown): Promise<boolean> {
   const { error } = await supabase.from('lms_attempts').insert({ task_id: taskId, code, passed, results });
-  if (error) console.warn('Attempt not saved', error);
+  if (error) {
+    console.warn('Attempt not saved', error);
+    return false;
+  }
   window.dispatchEvent(new CustomEvent('kurs:attempt', { detail: { taskId, passed } }));
+  return true;
 }
 
 export type TaskStatus = 'done' | 'started' | 'todo';

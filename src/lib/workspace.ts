@@ -2,6 +2,7 @@ import { createEditor, setDoc } from './editor';
 import type { Language } from './languages';
 import { TimedOut, type CodeError, type RunResult } from './languages/types';
 import { loadDraft, saveDraft, saveAttempt, lastAttemptCode } from './progress';
+import { saveOrSay } from './save-notice';
 import { taskState } from './state';
 import { modelUsageText } from './model-usage';
 import { askInConsole } from './console-input';
@@ -244,6 +245,7 @@ export function mountWorkspace(root: HTMLElement, options: WorkspaceOptions) {
 
   checkButton.addEventListener('click', async () => {
     if (!options.task || !runner) return;
+    const taskId = options.task.id;
     const code = editor.state.doc.toString();
     busy(true, 'Sprawdzam…');
     try {
@@ -266,7 +268,7 @@ export function mountWorkspace(root: HTMLElement, options: WorkspaceOptions) {
       );
       $('.results').hidden = false;
       taskState.lastResult += `\nSprawdzenie:\n${result.tests.map((t) => `${t.ok ? 'OK' : 'NIE'} ${t.name}${t.message ? `: ${t.message}` : ''}`).join('\n')}`;
-      await saveAttempt(options.task.id, code, result.passed, result.tests);
+      await saveOrSay(verdict, () => saveAttempt(taskId, code, result.passed, result.tests));
     } catch (e) {
       e instanceof TimedOut ? showTimeout() : (status.textContent = String(e));
     }

@@ -1,5 +1,6 @@
 import type { Language } from './languages';
 import { loadDraft, saveDraft, saveAttempt } from './progress';
+import { saveOrSay } from './save-notice';
 import { taskState } from './state';
 
 const el = (tag: string, text = '', className = '') => {
@@ -58,7 +59,8 @@ export function mountPredict(root: HTMLElement, task: { id: string; predict_code
       );
       $('.comparison').hidden = false;
       taskState.lastResult = `Odpowiedź ucznia:\n${guess.value}\nZgodnych linijek: ${right} z ${result.lines.length}`;
-      await saveAttempt(task.id, guess.value, result.passed, result.lines);
+      const answer = guess.value;
+      await saveOrSay(verdict, () => saveAttempt(task.id, answer, result.passed, result.lines));
     } catch (e) {
       status.textContent = String(e);
     }

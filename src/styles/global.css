@@ -841,6 +841,20 @@ button:disabled {
   cursor: default;
 }
 
+/* an answer that did not reach the database (src/lib/save-notice.ts) */
+.not-saved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--bad);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--bad-bg);
+  font-size: 14px;
+}
+
 kbd {
   font-family: var(--mono);
   font-size: 11px;
