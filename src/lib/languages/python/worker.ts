@@ -2,7 +2,9 @@
 // Python (Pyodide) runs in its own thread so an endless loop cannot freeze the page.
 // When a run takes too long the page simply terminates this worker and starts a new one.
 
-const PYODIDE = 'https://cdn.jsdelivr.net/npm/pyodide@314.0.7/';
+// The "full" distribution: the npm package of the same version has Python alone, without numpy, pandas,
+// scikit-learn and pydantic, and they are fetched from this very address.
+const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v314.0.7/full/';
 
 /** Where ask() / chat() send their requests: the `llm` edge function, as the signed-in user. */
 type ModelAuth = { url: string; anonKey: string; token: string };
