@@ -2,4 +2,6 @@
 export const taskState = {
   code: '',
   lastResult: '',
+  /** How many hints are unlocked (hints.ts), so the tutor does not send the student to a locked one. */
+  hintsAvailable: undefined as number | undefined,
 };

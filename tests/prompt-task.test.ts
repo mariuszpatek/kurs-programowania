@@ -110,3 +110,11 @@ test('Kodek knows this kind of task and does not write the prompt', () => {
   assert.match(system, /Nie pisz polecenia za ucznia/);
   assert.match(system, /<praca_ucznia opis="Polecenie[^"]*">\nNapisz mail/);
 });
+
+test('the grader knows what the program has checked, so the advice does not repeat a limit that was kept', () => {
+  const checks = [{ name: 'Długość odpowiedzi', must: true, ok: true, comment: 'Liczba słów w odpowiedzi: 87. Limit: 100.' }];
+  const system = gradeSystem(task, key, checks);
+  assert.match(system, /- Długość odpowiedzi: w porządku\. Liczba słów w odpowiedzi: 87\. Limit: 100\./);
+  assert.match(gradeSystem(task, key, [{ ...checks[0], ok: false }]), /- Długość odpowiedzi: źle\./);
+  assert.doesNotMatch(gradeSystem(task, key, []), /<sprawdzone_przez_program>/);
+});

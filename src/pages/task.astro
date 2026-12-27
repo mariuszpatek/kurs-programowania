@@ -30,10 +30,6 @@ import Explain from '../components/Explain.astro';
         <summary>Rozwiązanie i wyjaśnienie <span class="teacher-only">tylko Ty to widzisz</span></summary>
         <div class="prose teacher-notes-body" id="task-notes-body"></div>
       </details>
-      <p class="next" id="task-next" hidden>
-        <span class="eyebrow">Następne</span>
-        <a href="#"></a>
-      </p>
       <p class="passed-next" id="passed-next" role="status" hidden>
         <span></span>
         <a class="button primary" href="#"></a>
@@ -46,6 +42,10 @@ import Explain from '../components/Explain.astro';
       <PromptTask />
       <Assistant />
     </div>
+    <p class="next" id="task-next" hidden>
+      <span class="eyebrow">Następne</span>
+      <a href="#"></a>
+    </p>
   </div>
 </Layout>
 
@@ -62,7 +62,7 @@ import Explain from '../components/Explain.astro';
   import { mountAssistant } from '../lib/assistant';
   import { mountHints } from '../lib/hints';
   import { languageById } from '../lib/languages';
-  import { isCoding, useNoCodeTexts } from '../lib/no-code';
+  import { isCoding, showSiteName, siteName, useNoCodeTexts } from '../lib/no-code';
   import { afterTask } from '../lib/next-step';
   import { param } from '../lib/url';
 
@@ -83,7 +83,8 @@ import Explain from '../components/Explain.astro';
 
     recordVisit(access, { courseId: course.id, lessonNumber: task.lesson_number, taskId: task.id });
     if (!isCoding(course.language)) useNoCodeTexts();
-    document.title = `${task.title} · Kurs programowania`;
+    document.title = `${task.title} · ${siteName([course])}`;
+    showSiteName(siteName([course]));
     ($('back') as HTMLAnchorElement).href = lessonTasksPath(course, task.lesson_number);
     $('back').textContent = `← Zadania z lekcji ${task.lesson_number}`;
     if (lesson) {
@@ -199,17 +200,28 @@ import Explain from '../components/Explain.astro';
   .task-layout {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: 48px;
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'text work' 'next work';
+    gap: 0 48px;
     align-items: start;
+  }
+  .task-layout > .next {
+    grid-area: next;
   }
   .task-layout.choice {
     grid-template-columns: minmax(0, 760px);
+    grid-template-rows: auto;
+    grid-template-areas: 'text' 'work' 'next';
+  }
+  .task-layout.choice .work {
+    margin-top: 48px;
   }
   /* closed questions (and Robcio) are in the text column; the work column only holds the tutor, under them */
   .task-layout.choice .work:not(:has(.assistant:not([hidden]))) {
     display: none;
   }
   .work {
+    grid-area: work;
     position: sticky;
     top: 80px;
   }
@@ -218,6 +230,7 @@ import Explain from '../components/Explain.astro';
     position: static;
   }
   .description {
+    grid-area: text;
     max-width: 62ch;
   }
   .hints {
@@ -291,8 +304,10 @@ import Explain from '../components/Explain.astro';
     grid-template-areas: 'text code' 'kodek code';
     align-items: stretch;
   }
+  .task-layout.fullscreen > .next {
+    display: none;
+  }
   .task-layout.fullscreen .description {
-    grid-area: text;
     max-width: none;
     min-height: 0;
     overflow: auto;
@@ -345,26 +360,16 @@ import Explain from '../components/Explain.astro';
       display: none;
     }
   }
+  /* one column on a phone: the text, the work, and only then the way to the next task */
   @media (max-width: 900px) {
-    .task-nav {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px 24px;
-    flex-wrap: wrap;
-    margin-bottom: 24px;
-  }
-  .task-nav .back {
-    margin-bottom: 0;
-  }
-  .notes-link {
-    font-size: 14px;
-  }
-  .task-layout {
+    .task-layout:not(.fullscreen) {
       grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto;
+      grid-template-areas: 'text' 'work' 'next';
     }
     .work {
       position: static;
+      margin-top: 48px;
     }
   }
 </style>

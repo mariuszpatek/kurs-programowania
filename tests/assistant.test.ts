@@ -91,3 +91,14 @@ test('the reminder about gender-neutral Polish is the last thing the tutor reads
 test('an unknown kind falls back to the code rule', () => {
   assert.match(tutorSystem(task({ kind: 'nowy' }), course, lessons, page), new RegExp(KIND_RULES.code.rule.slice(0, 40)));
 });
+
+test('a locked hint: the tutor hears at the very end not to mention it; an unlocked one it may point to', () => {
+  const withHints = task({ hints: ['pierwsza', 'druga', 'trzecia'] });
+  const system = (over: object) => tutorSystem(withHints, course, lessons, { ...page, ...over });
+  const locked = /Następna podpowiedź jest zablokowana[^\n]*$/;
+  assert.match(system({ hintsAvailable: 0 }), locked);
+  assert.match(system({ hintsOpened: 1, hintsAvailable: 1 }), locked);
+  assert.match(system({ hintsOpened: 1, hintsAvailable: 2 }), /Następną może już otworzyć/);
+  for (const notLocked of [{ hintsOpened: 1, hintsAvailable: 2 }, { hintsOpened: 3, hintsAvailable: 3 }, {}]) assert.doesNotMatch(system(notLocked), locked);
+  assert.doesNotMatch(tutorSystem(task(), course, lessons, { ...page, hintsAvailable: 0 }), locked);
+});

@@ -19,6 +19,9 @@
 </div>
 
 <style>
+  .prompt-task {
+    container-type: inline-size;
+  }
   textarea {
     margin-top: 6px;
     font-family: var(--sans);
@@ -45,6 +48,12 @@
     gap: 16px;
     align-items: start;
     margin-top: 20px;
+  }
+  /* one under the other (two columns of 290px and the gap don't fit): the newest answer first */
+  @container (max-width: 595px) {
+    .prompt-task > .versions > :global(.version:last-child) {
+      order: -1;
+    }
   }
   .older summary {
     margin-top: 20px;

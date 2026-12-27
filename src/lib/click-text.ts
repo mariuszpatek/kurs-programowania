@@ -26,9 +26,9 @@ function mount(figure: HTMLElement) {
   note.setAttribute('aria-live', 'polite');
   const reveal = Object.assign(el('button', 'ghost', 'Pokaż resztę'), { type: 'button' });
   const all = pieces.filter((p) => p.hit).length;
-  const hits: HTMLButtonElement[] = [];
+  const hits: HTMLElement[] = [];
 
-  function mark(button: HTMLButtonElement, hit: boolean) {
+  function mark(button: HTMLElement, hit: boolean) {
     button.classList.add(hit ? 'hit' : 'miss');
     // the colour alone would not reach everyone
     button.setAttribute('aria-label', `${button.textContent}: ${hit ? 'trafione' : 'to może zostać'}`);
@@ -40,8 +40,15 @@ function mount(figure: HTMLElement) {
   figure.querySelector('.click-text-body')!.replaceChildren(
     ...pieces.map(({ text, hit, note: why }) => {
       if (hit === undefined) return document.createTextNode(text);
-      const button = Object.assign(el('button', 'click-text-fragment', text), { type: 'button' });
+      // not a <button>: a browser keeps a button in one box, which breaks the lines of the text around it
+      const button = Object.assign(el('span', 'click-text-fragment', text), { tabIndex: 0 });
+      button.setAttribute('role', 'button');
       if (hit) hits.push(button);
+      button.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        button.click();
+      });
       button.addEventListener('click', () => {
         mark(button, hit);
         note.replaceChildren(el('strong', '', hit ? 'Trafione. ' : 'To może zostać. '), why ?? '');
@@ -53,6 +60,7 @@ function mount(figure: HTMLElement) {
     for (const button of hits) mark(button, true);
     note.textContent = 'Zaznaczone jest wszystko, czego trzeba było szukać. Kliknij fragment, żeby zobaczyć dlaczego.';
   });
-  count.textContent = `znalezione: 0 z ${all}`;
+  // how many there are is a part of the exercise, so the total shows only after the first click
+  count.textContent = 'znalezione: 0';
   figure.append(note, reveal);
 }

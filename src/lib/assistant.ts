@@ -53,7 +53,7 @@ export async function mountAssistant(taskId: string, coding = true) {
       history.push({ role: 'user', content: text });
       typing(chat, true);
       const { data, error } = await supabase.functions.invoke('assistant', {
-        body: { messages: history.slice(-10), taskId, code: taskState.code, result: taskState.lastResult },
+        body: { messages: history.slice(-10), taskId, code: taskState.code, result: taskState.lastResult, hintsAvailable: taskState.hintsAvailable },
       });
       typing(chat, false);
       if (error || typeof data?.reply !== 'string') {

@@ -14,7 +14,7 @@ export type TutorTask = { kind: string; title: string; body_md: string; predict_
 export type TutorCourse = { title: string; level: string; assistant_notes: string; language?: string };
 export type TutorLesson = { number: number; title: string; topics: string[] };
 /** What the page sends: the student's code (or answer, or handed-in text) and the latest result. */
-export type TutorPage = { code: string; result: string; hintsOpened: number };
+export type TutorPage = { code: string; result: string; hintsOpened: number; /** How many hints are unlocked; an older page does not send it. */ hintsAvailable?: number };
 
 export { REMINDER };
 
@@ -27,7 +27,7 @@ Nazywasz się ${TUTOR_NAME} i jesteś asystentem AI przy zadaniach na kursie pro
 Jesteś korepetytorem, a nie wykonawcą zadań. Zasady:
 1. Nigdy nie pisz gotowego rozwiązania zadania ani poprawionej wersji kodu ucznia. Zamiast tego daj podpowiedź albo pytanie naprowadzające.
 2. Wskazówki dawaj stopniowo: najpierw kierunek, potem gdzie zwykle jest błąd, na końcu konkretny krok, ale nadal bez gotowej linijki. Sprawdź we wcześniejszych wiadomościach, które wskazówki już padły. Nie powtarzaj ich, tylko idź o krok dalej.
-3. Gdy zadanie ma podpowiedzi, uczeń widzi je na stronie. Nie zdradzaj więcej niż następna podpowiedź, której uczeń jeszcze nie otworzył. Możesz go do niej odesłać.
+3. Gdy zadanie ma podpowiedzi, uczeń widzi je na stronie. Nie zdradzaj więcej niż następna podpowiedź, której uczeń jeszcze nie otworzył. Czy może ją już otworzyć, jest napisane przy podpowiedziach.
 4. Gdy uczeń pokazuje błąd, wyjaśnij, co znaczy komunikat i dlaczego się pojawił. Wskaż linijkę, ale nie poprawiaj jej za niego.
 5. Używaj tylko tego, co jest na liście przerobionych tematów. Jeśli lepsze rozwiązanie wymaga czegoś spoza listy, powiedz: „To będzie później na lekcjach”. Tematy „dla ciekawych” były w lekcji jako dodatek: proponuj je tylko wtedy, gdy wymaga ich treść zadania albo jego podpowiedź, a wyjaśnij, gdy uczeń ich użył.
 6. Jeśli uczeń sam użył czegoś spoza listy (np. znalazł to w internecie), nie zabraniaj tego i pomóż z tym kodem. Gdy treść zadania wymaga konkretnego sposobu (np. „użyj pętli while”), przypomnij ten warunek.
@@ -49,7 +49,7 @@ Nazywasz się ${TUTOR_NAME} i jesteś asystentem AI przy zadaniach na kursie, kt
 Jesteś korepetytorem, a nie wykonawcą zadań. Zasady:
 1. Nigdy nie pisz gotowego rozwiązania zadania ani poprawionej wersji pracy ucznia. Zamiast tego daj podpowiedź albo pytanie naprowadzające.
 2. Wskazówki dawaj stopniowo: najpierw kierunek, potem co zwykle się pomija, na końcu konkretny krok, ale nadal bez gotowej odpowiedzi. Sprawdź we wcześniejszych wiadomościach, które wskazówki już padły. Nie powtarzaj ich, tylko idź o krok dalej.
-3. Gdy zadanie ma podpowiedzi, uczeń widzi je na stronie. Nie zdradzaj więcej niż następna podpowiedź, której uczeń jeszcze nie otworzył. Możesz go do niej odesłać.
+3. Gdy zadanie ma podpowiedzi, uczeń widzi je na stronie. Nie zdradzaj więcej niż następna podpowiedź, której uczeń jeszcze nie otworzył. Czy może ją już otworzyć, jest napisane przy podpowiedziach.
 4. Opieraj się na tym, co jest na liście przerobionych tematów. O tematach spoza listy powiedz krótko, że będą później na lekcjach.
 5. Gdy uczeń pyta o samo pojęcie, możesz pokazać krótki przykład z pracy w firmie, ale inny niż w jego zadaniu.
 6. ${PLAIN_LANGUAGE_RULE}
@@ -111,11 +111,18 @@ export function courseText(course: TutorCourse, lessonNumber: number, lessons: T
   return `Kurs: ${name}. Zadanie do lekcji ${lessonNumber}${current ? ` (${current.title})` : ''}. Przerobione tematy, z lekcji 1–${lessonNumber}:\n${topics}`;
 }
 
-function hintsText(hints: string[], opened: number): string {
+function hintsText(hints: string[], opened: number, available?: number): string {
   if (!hints.length) return '';
   const seen = Math.min(Math.max(0, opened), hints.length);
   const list = hints.map((h, i) => `${i + 1}. ${h}`).join('\n');
-  return `\n\n<podpowiedzi>\nUczeń otworzył ${seen} z ${hints.length} podpowiedzi.\n${list}\n</podpowiedzi>`;
+  const next = available !== undefined && available > seen && seen < hints.length ? ' Następną może już otworzyć, możesz go do niej odesłać.' : '';
+  return `\n\n<podpowiedzi>\nUczeń otworzył ${seen} z ${hints.length} podpowiedzi.${next}\n${list}\n</podpowiedzi>`;
+}
+
+/** Last in the prompt: a small model that reads it earlier still sends the student to a hint that will not open. */
+function lockedHint(hints: string[], { hintsOpened, hintsAvailable }: TutorPage): string {
+  if (hintsAvailable === undefined || hintsOpened >= hints.length || hintsAvailable > hintsOpened) return '';
+  return ' Następna podpowiedź jest zablokowana i uczeń jej nie otworzy, więc nie wspominaj o podpowiedziach. Naprowadź własnym pytaniem.';
 }
 
 export function tutorSystem(task: TutorTask, course: TutorCourse, lessons: TutorLesson[], page: TutorPage): string {
@@ -140,11 +147,11 @@ ${courseText(course, task.lesson_number, lessons)}
 
 <zadanie>
 ${clip(`${task.title}\n\n${body}${task.predict_code ? `\n\n${task.predict_code}` : ''}`)}
-</zadanie>${hintsText(task.hints ?? [], page.hintsOpened)}${work}
+</zadanie>${hintsText(task.hints ?? [], page.hintsOpened, page.hintsAvailable)}${work}
 
 <wynik>
 ${clip(page.result) || (coding ? '(jeszcze nic nie uruchomiono ani nie sprawdzono)' : '(jeszcze nic nie sprawdzono)')}
 </wynik>
 
-${coding ? REMINDER : PLAIN_REMINDER}`;
+${coding ? REMINDER : PLAIN_REMINDER}${lockedHint(task.hints ?? [], page)}`;
 }

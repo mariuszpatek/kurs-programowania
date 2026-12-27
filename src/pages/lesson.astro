@@ -74,7 +74,7 @@ import Bajtek from '../components/Bajtek.astro';
   import { splitTeacherNotes, mountInlineNotes, notesAsMarkdown, stripTeacherMarkers } from '../lib/teacher-notes';
   import { splitIntoSections, mountOutline, readingMinutes } from '../lib/lesson-outline';
   import { languageById } from '../lib/languages';
-  import { isCoding, useNoCodeTexts } from '../lib/no-code';
+  import { isCoding, showSiteName, siteName, useNoCodeTexts } from '../lib/no-code';
   import { taskStatuses, type TaskStatus } from '../lib/progress';
   import { renderTaskList } from '../lib/task-list';
   import { mountTaskChecks, taskChecksAsText } from '../lib/task-checks';
@@ -168,7 +168,8 @@ import Bajtek from '../components/Bajtek.astro';
       return;
     }
     recordVisit(access, { courseId: course.id, lessonNumber: lesson.number });
-    document.title = `${lesson.title} · Kurs programowania`;
+    document.title = `${lesson.title} · ${siteName([course])}`;
+    showSiteName(siteName([course]));
     if (!isCoding(course.language)) useNoCodeTexts();
     ($('back') as HTMLAnchorElement).href = coursePath(course);
     $('back').textContent = `← ${course.title}`;

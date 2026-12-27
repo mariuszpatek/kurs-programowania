@@ -4,6 +4,7 @@
 import { supabase, currentUser } from './supabase';
 import { renderMarkdown } from './markdown';
 import { availableHints, lockedHintText } from './hint-rules';
+import { taskState } from './state';
 
 const openedKey = (taskId: string) => `kurs:hints:${taskId}`;
 
@@ -49,7 +50,9 @@ export async function mountHints(root: HTMLElement, task: { id: string; kind: st
         return li;
       }),
     );
-    const canOpen = opened < availableHints({ total: task.hints.length, kind: task.kind, failed, passed, isTeacher });
+    const available = availableHints({ total: task.hints.length, kind: task.kind, failed, passed, isTeacher });
+    taskState.hintsAvailable = available;
+    const canOpen = opened < available;
     button.hidden = !canOpen;
     button.textContent = `Pokaż podpowiedź ${opened + 1} z ${task.hints.length}`;
     info.textContent = canOpen || opened >= task.hints.length ? '' : lockedHintText(opened, failed);

@@ -133,6 +133,12 @@ import { BAJTEK_NAME } from '../lib/tutor-name';
   .actions:has(.restart[hidden]):has(.left:empty) {
     display: none;
   }
+  /* on a phone the text goes from edge to edge, so the hint would cover it */
+  @media (max-width: 700px) {
+    .bajtek-hint {
+      display: none;
+    }
+  }
   /* on a phone the open panel takes the whole screen and the round button steps aside */
   @media (max-width: 700px) {
     .bajtek {

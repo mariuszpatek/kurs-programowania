@@ -70,7 +70,18 @@ export function createChat(options: { name: string; placeholder: string; height:
   // the waiting bubble is switched by hand (Deep Chat replaces toggle when it renders), so it also shows while
   // the bot writes a message nobody asked for (Robcio's greeting), which Deep Chat itself does not do
   chat.displayLoadingBubble = { toggle: () => {} };
+  nameSendButton(chat);
   return chat;
+}
+
+/** Deep Chat's send button is only an icon, so a screen reader says just "button". It is made again whenever the
+ * chat renders anew, so the name is given each time a button without one appears. */
+function nameSendButton(chat: DeepChat): void {
+  const root = chat.shadowRoot;
+  if (!root) return;
+  const name = () => root.querySelectorAll('.input-button:not([aria-label])').forEach((b) => b.setAttribute('aria-label', 'Wyślij'));
+  new MutationObserver(name).observe(root, { childList: true, subtree: true });
+  name();
 }
 
 const typingShown = new WeakSet<DeepChat>();

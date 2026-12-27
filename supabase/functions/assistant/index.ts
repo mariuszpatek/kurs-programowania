@@ -5,6 +5,7 @@
 // conversation, the student's code and the latest result.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { buildCall, parseResponse, providerError, withoutOptionalParams, type Effort, type Message, type Provider } from '../_shared/providers.ts';
+import { avoidWords, guessesGender } from '../_shared/gender.ts';
 import { MAX_CHARS, TUTOR_NAME, tutorSystem } from './prompt.ts';
 
 const MAX_TOKENS = 1500;
@@ -62,7 +63,7 @@ Deno.serve(async (req) => {
     { ...task, predict_code: task.predict_code ?? '', hints: task.hints ?? [] },
     { title: course?.title ?? '', level: course?.level ?? '', assistant_notes: course?.assistant_notes ?? '', language: course?.language },
     lessons ?? [],
-    { code: String(body?.code ?? ''), result: String(body?.result ?? ''), hintsOpened: new Set((hintViews ?? []).map((h) => h.hint_index)).size },
+    { code: String(body?.code ?? ''), result: String(body?.result ?? ''), hintsOpened: new Set((hintViews ?? []).map((h) => h.hint_index)).size, hintsAvailable: Number.isInteger(body?.hintsAvailable) ? body.hintsAvailable : undefined },
   );
 
   const dailyLimit = Number(settings.assistant_daily_limit);
@@ -96,5 +97,10 @@ Deno.serve(async (req) => {
   }
   const result = parseResponse(provider, await response.json());
   if (!result.text.trim()) return json({ error: `${TUTOR_NAME} nie odpowiedział. Spróbuj zapytać inaczej.` }, 502);
-  return json({ reply: result.text });
+  if (!guessesGender(result.text)) return json({ reply: result.text });
+  // the answer itself is fine, so when the second try fails the student gets it as it is
+  const again = await send({ ...((retry?.request ?? request) as typeof request), system: system + avoidWords(result.text) })
+    .then(async (r) => (r.ok ? parseResponse(provider, await r.json()).text : ''))
+    .catch(() => '');
+  return json({ reply: again.trim() && !guessesGender(again) ? again : result.text });
 });

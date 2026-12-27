@@ -1,5 +1,6 @@
 ---
 import { url } from '../lib/url';
+import { SITE_NAME } from '../lib/no-code';
 import '../styles/global.css';
 
 interface Props {
@@ -21,14 +22,14 @@ const coursesActive = path === url() || ['course/', 'lesson/', 'task/'].some((p)
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
-    <title>{title} · Kurs programowania</title>
+    <title>{title} · {SITE_NAME}</title>
   </head>
   <body>
     <header class="site-header">
       <div class="site-header-inner">
-        <a class="logo" href={url()} aria-label="Kurs programowania">
+        <a class="logo" href={url()} aria-label={SITE_NAME}>
           <span class="prompt">&gt;_</span>
-          <span class="logo-text">Kurs programowania</span>
+          <span class="logo-text">{SITE_NAME}</span>
         </a>
         <nav hidden id="site-nav">
           <a href={url()} aria-current={coursesActive ? 'page' : undefined}>Kursy</a>
@@ -85,7 +86,7 @@ const coursesActive = path === url() || ['course/', 'lesson/', 'task/'].some((p)
           import { requireAccess, setPreviewAsStudent } from '../lib/content';
           import { supabase, currentUser } from '../lib/supabase';
           import { url } from '../lib/url';
-          import { isCoding } from '../lib/no-code';
+          import { SITE_NAME, isCoding, showSiteName, siteName } from '../lib/no-code';
 
           requireAccess().then(async (access) => {
             document.getElementById('access-loading')!.hidden = true;
@@ -98,6 +99,10 @@ const coursesActive = path === url() || ['course/', 'lesson/', 'task/'].some((p)
               });
               return;
             }
+            // someone only on courses without programming; a course page then shows its own course's name
+            const name = siteName(access.courses);
+            showSiteName(name);
+            document.title = document.title.replace(SITE_NAME, name);
             document.getElementById('site-nav')!.hidden = false;
             document.getElementById('nav-teacher')!.hidden = !access.isTeacher;
             // the sandbox runs Python: nothing for someone who is only on courses without programming

@@ -12,7 +12,17 @@ export const CHAT_SYSTEM = 'Odpowiadasz w czacie, po polsku.';
 
 const numbered = (key: PromptKey) => [...key.must, ...key.nice].map((c, i) => `${i + 1}. ${c.name}: ${c.text}`).join('\n');
 
-export const gradeSystem = (task: { title: string; body_md: string }, key: PromptKey) => `# Zadanie
+const checked = (checks: Graded[]) =>
+  checks.length
+    ? `
+
+<sprawdzone_przez_program>
+Długość i zakazane dane sprawdził już program i uczeń widzi ten wynik osobno. Nie licz słów. O tym, co jest w porządku, nie pisz w advice. O tym, co jest źle, napisz w advice najpierw.
+${checks.map((c) => `- ${c.name}: ${c.ok ? 'w porządku' : 'źle'}. ${c.comment}`).join('\n')}
+</sprawdzone_przez_program>`
+    : '';
+
+export const gradeSystem = (task: { title: string; body_md: string }, key: PromptKey, checks: Graded[] = []) => `# Zadanie
 Oceniasz ćwiczenie z kursu, na którym osoby dorosłe uczą się pisać polecenia dla AI. Uczeń dostał zadanie, napisał polecenie i wysłał je do modelu. Dostajesz polecenie i odpowiedź modelu. Sprawdź każde kryterium z listy. Ocena trafi do ucznia.
 
 # Jak oceniasz
@@ -42,7 +52,7 @@ ${task.body_md}
 
 <kryteria>
 ${numbered(key)}
-</kryteria>`;
+</kryteria>${checked(checks)}`;
 
 /** JSON, so nothing the student writes can close a tag and pretend to be a part of the instructions. */
 export const answersToGrade = (prompt: string, reply: string) => JSON.stringify({ polecenie: prompt, odpowiedz_modelu: reply });

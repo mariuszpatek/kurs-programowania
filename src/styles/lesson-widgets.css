@@ -1262,23 +1262,16 @@
   white-space: pre-line;
 }
 
-/* a button among words: the negative margin keeps the spacing of the text, a long fragment moves to the next line whole */
+/* a button among words (a span, see click-text.ts): the negative margin keeps the spacing of the text */
 .click-text-fragment {
-  display: inline;
-  height: auto;
-  min-height: 0;
   margin: 0 -3px;
   padding: 0 3px;
-  border: 0;
   border-radius: 4px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  line-height: inherit;
-  text-align: left;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  cursor: pointer;
   text-decoration: underline dotted var(--text-3);
   text-underline-offset: 4px;
-  white-space: normal;
 }
 
 .click-text-fragment:hover {

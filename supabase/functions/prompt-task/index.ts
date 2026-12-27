@@ -108,16 +108,17 @@ Deno.serve(async (req) => {
   const release = () => admin.from('lms_prompt_runs').update({ graded_at: null }).eq('id', run.id).is('grade', null);
 
   try {
+    const checks = programChecks(key, run.prompt, run.reply);
     const result = await anthropic.messages.create({
       model,
       max_tokens: 8000,
       output_config: { effort: 'low', format: { type: 'json_schema', schema: GRADE_SCHEMA } },
-      system: gradeSystem(task, key),
+      system: gradeSystem(task, key, checks),
       messages: [{ role: 'user', content: answersToGrade(run.prompt, run.reply) }],
     });
     if (result.stop_reason !== 'end_turn') throw new Error(`grade stopped: ${result.stop_reason}`);
     const text = result.content.map((b) => (b.type === 'text' ? b.text : '')).join('');
-    const grade = mergeGrade(key, programChecks(key, run.prompt, run.reply), JSON.parse(text));
+    const grade = mergeGrade(key, checks, JSON.parse(text));
     const ok = passed(grade);
     const saved = await admin.from('lms_prompt_runs').update({ grade, passed: ok }).eq('id', run.id);
     if (saved.error) throw new Error(`grade not saved: ${saved.error.message}`);
