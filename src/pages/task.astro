@@ -143,7 +143,8 @@ import Explain from '../components/Explain.astro';
     } else if (task.kind === 'choice') {
       // the questions are in the text, so there is nothing to put in the work column
       document.querySelector('.task-layout')!.classList.add('choice');
-      mountChoice($('task-body'), task);
+      passedNext.querySelector('span')!.textContent = `Zaliczone. ${info}`;
+      mountChoice($('task-body'), task, { restore: !access.canPreview, onPassed: () => (passedNext.hidden = false) });
     } else if (task.kind === 'explain') {
       // a conversation instead of code: one column, and the friend replaces the assistant
       document.querySelector('.task-layout')!.classList.add('choice');

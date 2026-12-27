@@ -8,6 +8,7 @@ import type { DeepChat } from 'deep-chat';
 import { supabase } from './supabase';
 import { renderUntrustedMarkdown } from './markdown';
 import { bubble, createChat, savedMessages, typing } from './chat-window';
+import { lessonQuestionExample } from './no-code';
 import { BAJTEK_NAME } from './tutor-name';
 
 type Quote = { label: string; text: string };
@@ -36,7 +37,7 @@ const askButton = (title: string) => {
   return button;
 };
 
-export async function mountBajtek(course: { id: string }, lesson: { number: number; title: string }, body: HTMLElement) {
+export async function mountBajtek(course: { id: string; language: string }, lesson: { number: number; title: string }, body: HTMLElement) {
   const found = document.querySelector<HTMLElement>('.bajtek');
   if (!found) return;
   const root = found;
@@ -83,7 +84,7 @@ export async function mountBajtek(course: { id: string }, lesson: { number: numb
   }
   async function makeChat() {
     await import('deep-chat');
-    const created = createChat({ name: BAJTEK_NAME, placeholder: 'Np. Czym się różni elif od drugiego if?', height: '100%', characterLimit: 2000 });
+    const created = createChat({ name: BAJTEK_NAME, placeholder: lessonQuestionExample(course.language), height: '100%', characterLimit: 2000 });
     created.style.height = '100%';
     created.history = history.map(bubble);
     created.connect = {

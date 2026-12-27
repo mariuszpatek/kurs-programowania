@@ -47,6 +47,13 @@ test('the program finds forbidden data however it is spaced, but not inside anot
   assert.doesNotMatch(data('PESEL 85010112345').comment, /85010112345/);
 });
 
+test('data the program did not recognise are not called absent: it knows only the forms on the list', () => {
+  const { ok, comment } = programChecks(key, 'Napisz do Anny Lis', 'krótko')[0];
+  assert.equal(ok, true);
+  assert.doesNotMatch(comment, /nie ma danych/);
+  assert.match(comment, /nie znalazł/);
+});
+
 test('forbidden data are counted before the prompt is sent', () => {
   assert.equal(forbiddenCount(key, 'PESEL 85010112345, Anna Lis'), 2);
   assert.equal(forbiddenCount(key, 'klientka z Radomia'), 0);

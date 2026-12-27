@@ -64,6 +64,12 @@ test('only "Musi paść" decides the grade; Robcio does not hint at a result whe
   assert.match(chatSystem(task, key), /nie zdradzasz oceny/);
 });
 
+test('a thing explained once stays explained: a short answer later, when Robcio asks again, does not lower the grade', () => {
+  for (const coding of [true, false]) {
+    assert.match(summarySystem({ ...task, coding }, key), /Element z klucza wyjaśniony poprawnie raz jest zaliczony do końca rozmowy/);
+  }
+});
+
 test('the level names the lesson and only the topics covered up to it', () => {
   const level = levelText('Python od zera', 2, [
     { number: 1, title: 'print i zmienne', topics: ['print()', 'input()'] },

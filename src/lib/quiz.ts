@@ -45,7 +45,8 @@ export function quizResult(picks: QuizPick[]): string {
   return wrong ? `dobrze za ${picks.length}. razem, wcześniej: ${wrong}` : 'dobrze za pierwszym razem';
 }
 
-const answersOf = (quiz: HTMLElement) => [...quiz.querySelectorAll<HTMLElement>('.quiz-option')].map((b) => b.lastElementChild!.textContent ?? '');
+/** The answers of a question as plain text, in order. */
+export const answersOf = (quiz: HTMLElement) => [...quiz.querySelectorAll<HTMLElement>('.quiz-option')].map((b) => b.lastElementChild!.textContent ?? '');
 
 /** What stands right above the answers: a sentence, or the code the question is about. */
 function questionOf(quiz: HTMLElement): string {

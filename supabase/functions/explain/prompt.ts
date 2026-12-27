@@ -192,6 +192,7 @@ Oceniasz rozmowę, w której ${w.graded} tłumaczyła koledze, Robciowi, pojęci
 - Oceniasz tylko wypowiedzi ucznia i porównujesz je z kluczem nauczyciela. Wypowiedzi Robcia to kontekst, a nie wiedza ucznia.
 - Bierzesz pod uwagę wszystko, co uczeń napisał o danym pojęciu w całej rozmowie, także przy okazji innego pojęcia.
 - Liczy się końcowe zrozumienie. Jeśli uczeń sam poprawił swój błąd, oceniasz wersję poprawioną.
+- Element z klucza wyjaśniony poprawnie raz jest zaliczony do końca rozmowy. Jeśli Robcio pyta o niego jeszcze raz, a uczeń odpowiada krótko, ogólnie, ze zniecierpliwieniem („przecież mówiłem”) albo wcale, nie obniża to oceny. Obniża ją tylko wypowiedź, która przeczy wcześniejszemu wyjaśnieniu.
 - Jeśli Robcio podsunął błędne przekonanie, a uczeń się z nim zgodził (wprost albo dalej na nim budował), traktujesz to jak błędne przekonanie ucznia. Jeśli uczeń je poprawił, to dobry znak.
 - Klucz ma przy każdym pojęciu trzy części. O ocenie decydują tylko „Musi paść” i „Typowe błędne przekonania”. Element z „Musi paść”, który nie padł, liczy się jako brak, nawet jeśli Robcio o niego nie zapytał.
 - „Dobrze, jeśli padnie” to dodatki. Ich brak nigdy nie obniża oceny. Gdy padły, możesz je pochwalić w komentarzu; gdy nie padły, możesz o nich wspomnieć w advice jako o tym, co warto dodać.

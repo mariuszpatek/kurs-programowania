@@ -12,7 +12,15 @@ export function mountLocalTask(root: HTMLElement, task: { id: string }) {
 
   const draft = loadDraft(task.id);
   field.value = draft ?? '';
-  if (draft === null) lastAttemptCode(task.id).then((handedIn) => handedIn && ((field.value = handedIn), (status.textContent = 'Już oddane. Możesz poprawić i oddać jeszcze raz.')));
+  // the draft stays after handing in, so what was handed in is asked for every time
+  void lastAttemptCode(task.id).then((handedIn) => {
+    if (!handedIn || status.textContent) return;
+    if (!field.value) taskState.code = field.value = handedIn;
+    status.textContent =
+      field.value.trim() === handedIn
+        ? 'Już oddane. Możesz poprawić i oddać jeszcze raz.'
+        : 'Wcześniejsza wersja jest już oddana. Zmiany nauczyciel zobaczy, gdy klikniesz „Oddaj”.';
+  });
   taskState.code = field.value;
   field.addEventListener('input', () => {
     saveDraft(task.id, field.value);

@@ -64,7 +64,7 @@ export function programChecks(key, prompt, reply) {
   const checks = [];
   if (key.forbidden.length) {
     const found = forbiddenCount(key, prompt);
-    checks.push({ name: 'Bez danych, których nie wolno wkleić', must: true, ok: !found, comment: found ? `W poleceniu zostały dane, których nie powinno tam być (znalezione: ${found}).` : 'W poleceniu nie ma danych z listy zakazanych.' });
+    checks.push({ name: 'Bez danych, których nie wolno wkleić', must: true, ok: !found, comment: found ? `W poleceniu zostały dane, których nie powinno tam być (znalezione: ${found}).` : 'Program nie znalazł danych, które umie rozpoznać.' });
   }
   if (key.maxWords !== null) {
     const words = reply.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
